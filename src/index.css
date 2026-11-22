@@ -1,141 +1,210 @@
+@import './theme-ref.css';
+
+/* Pastel pink overrides on top of the reference layout */
 :root {
-  --blush: #fdf2f5;
-  --blush-soft: #faf0f3;
-  --blush-deep: #f7e4ea;
-  --petal: #f3c4d0;
+  --cream: #fdf2f5;
+  --ink: #4a3040;
+  --sage: #c48a9a;
+  --gold: #d4a0b0;
+  --line: #ead5dc;
   --rose: #d48a9c;
   --rose-deep: #c46d84;
   --rose-ink: #8f4f62;
-  --ink: #4a3040;
-  --muted: #8a6b76;
-  --line: #ead5dc;
-  --cream-white: #fffafb;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "DM Sans", Arial, sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 84px;
 }
 
 body {
-  margin: 0;
-  background: var(--blush);
+  background: var(--cream);
   color: var(--ink);
-  font: 16px/1.7 var(--sans);
 }
 
-button,
-input,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--rose);
-  outline-offset: 4px;
-}
-
-img,
-video {
-  max-width: 100%;
-  display: block;
-}
-
-.eyebrow {
-  margin: 0 0 16px;
-  font: 500 12px/1.6 var(--sans);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--rose-ink);
-}
-
-h1,
-h2,
-h3 {
-  margin-top: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  line-height: 1.05;
-}
-
-h1 {
-  margin-bottom: 18px;
-  font-size: clamp(46px, 7vw, 96px);
-  letter-spacing: -0.04em;
-}
-
-h2 {
-  margin-bottom: 18px;
-  font-size: clamp(38px, 5vw, 72px);
-  letter-spacing: -0.03em;
-}
-
-h3 {
-  margin-bottom: 14px;
-  font-size: clamp(30px, 3vw, 40px);
-}
-
-.section {
-  padding: 96px 6%;
-  text-align: center;
-}
-
-.section-intro {
-  max-width: 560px;
-  margin: 0 auto;
-  color: var(--muted);
+.nav-rsvp {
+  border-color: var(--rose);
 }
 
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 14px 28px;
-  border: 1px solid var(--rose-deep);
-  border-radius: 999px;
   background: var(--rose-deep);
-  color: #fff;
-  font-size: 14px;
-  transition: background 0.2s, transform 0.2s;
+  border-color: var(--rose-deep);
 }
 
 .button:hover {
   background: #a8556d;
-  transform: translateY(-2px);
 }
 
-.button-ghost {
-  background: transparent;
+.music-toggle {
   color: var(--rose-ink);
-  border-color: var(--rose);
+  border-color: var(--line);
+  background: #fdf2f5e8;
 }
 
-.button-ghost:hover {
-  background: var(--blush-deep);
-  color: var(--ink);
+/* Four-event grid for our schedule */
+.events {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (width <= 700px) {
-  .section {
-    padding: 72px 5%;
+.event.mehndi {
+  background: linear-gradient(145deg, #fff4f7, #f5c9d6);
+  border-color: #e5b0c0;
+}
+
+.event.reception {
+  background: linear-gradient(145deg, #fff8fb, #e9c2d0);
+  border-color: #e0b0c0;
+}
+
+.event.mehndi .event-scrim,
+.event.reception .event-scrim {
+  background: linear-gradient(
+    #fff5f8a0 0%,
+    #f8e8eeb5 20%,
+    #f8e8eef5 100%
+  );
+}
+
+@media (width <= 900px) {
+  .events {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Venue mosaic (our addition, reference-styled) */
+.venue-galleries {
+  text-align: center;
+  padding: 90px 6%;
+  background: #faf0f3;
+}
+
+.venue-stack {
+  display: grid;
+  gap: 36px;
+  max-width: 1180px;
+  margin: 48px auto 0;
+}
+
+.venue-card {
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr;
+  gap: 22px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fffafb;
+  text-align: left;
+  box-shadow: 0 18px 40px #c46d8414;
+}
+
+.venue-card:nth-child(even) {
+  grid-template-columns: 1.2fr 0.9fr;
+}
+
+.venue-card:nth-child(even) .venue-card-copy {
+  order: 2;
+}
+
+.venue-card-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12px 8px;
+}
+
+.venue-card-copy h3 {
+  margin-bottom: 10px;
+}
+
+.venue-address {
+  margin: 0 0 22px;
+  color: #8a6b76;
+  font: italic 18px/1.45 var(--serif);
+}
+
+.venue-mosaic {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-rows: 180px 180px;
+  gap: 12px;
+}
+
+.venue-shot {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #f0d5de;
+}
+
+.venue-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.venue-shot-1 {
+  grid-row: 1 / span 2;
+  border-radius: 24px;
+}
+
+@media (width <= 900px) {
+  .venue-card,
+  .venue-card:nth-child(even) {
+    grid-template-columns: 1fr;
+  }
+
+  .venue-card:nth-child(even) .venue-card-copy {
+    order: 0;
+  }
+
+  .venue-card-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .venue-mosaic {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 160px 160px;
+  }
+
+  .venue-shot-1 {
+    grid-row: auto;
+  }
+}
+
+/* Shorter entrance — doors open straight into the invitation */
+.entrance.entrance-direct {
+  height: 170svh;
+}
+
+.entrance.entrance-direct .dance-layer {
+  display: none;
+}
+
+.site-footer {
+  padding: 56px 6% 40px;
+  text-align: center;
+  background: #f3d5df;
+}
+
+.site-footer h2 {
+  margin-bottom: 8px;
+  font-size: clamp(36px, 5vw, 56px);
+}
+
+.site-footer p {
+  margin: 0;
+  color: var(--rose-ink);
+}
+
+.site-footer .tag {
+  margin-top: 18px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.desktop-break {
+  display: none;
+}
+
+@media (width >= 800px) {
+  .desktop-break {
+    display: inline;
   }
 }

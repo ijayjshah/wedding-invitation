@@ -8,6 +8,7 @@ export const couple = {
 export const celebration = {
   dateRange: '27th – 30th January 2027',
   startDate: '2027-01-27T10:00:00',
+  beginLabel: 'Our celebrations begin 27th January 2027',
   city: 'Vadodara',
 }
 
@@ -45,12 +46,10 @@ export const venues = {
 }
 
 export const media = {
-  danceVideo: '/media/hero-dance.mp4',
-  // Pixabay Content License — “Wedding” by The_Mountain
-  // https://pixabay.com/music/modern-classical-wedding-165605/
   music: '/media/wedding-music.mp3?v=pixabay-wedding-165605',
   musicTitle: 'Wedding',
   musicArtist: 'The_Mountain',
+  villa: '/villa.png',
 }
 
 export const story = [
@@ -82,9 +81,9 @@ export const events = [
     date: '27th January 2027',
     time: 'Time to be announced',
     map: maps.otherEvents,
-    venueName: venues.celebrations.name,
     venueLabel: 'Banyan Paradise Resort',
-    tone: 'mehndi' as const,
+    tone: 'mehndi',
+    art: '/event-sangeet.png',
   },
   {
     id: 'haldi-garba',
@@ -96,9 +95,9 @@ export const events = [
     date: '28th January 2027',
     time: 'Time to be announced',
     map: maps.otherEvents,
-    venueName: venues.celebrations.name,
     venueLabel: 'Banyan Paradise Resort',
-    tone: 'haldi' as const,
+    tone: 'haldi',
+    art: '/event-haldi.png',
   },
   {
     id: 'wedding',
@@ -110,9 +109,9 @@ export const events = [
     date: '29th January 2027',
     time: 'Time to be announced',
     map: maps.wedding,
-    venueName: venues.wedding.name,
     venueLabel: 'Shivaay',
-    tone: 'wedding' as const,
+    tone: 'wedding',
+    art: '/event-wedding.png',
   },
   {
     id: 'reception',
@@ -124,13 +123,12 @@ export const events = [
     date: '30th January 2027',
     time: 'Time to be announced',
     map: maps.otherEvents,
-    venueName: venues.celebrations.name,
     venueLabel: 'Banyan Paradise Resort',
-    tone: 'reception' as const,
+    tone: 'reception',
+    art: '/event-sangeet.png',
   },
-]
+] as const
 
-/** Shuffle a copy of an array (Fisher–Yates). */
 export function shuffle<T>(items: T[]): T[] {
   const next = [...items]
   for (let i = next.length - 1; i > 0; i -= 1) {
