@@ -557,10 +557,10 @@ function DateSlotMachine({
 
     audioRef.current = playCasinoTone('pull', audioRef.current) ?? audioRef.current
     setLeverPulled(true)
-    timers.current.push(window.setTimeout(() => setLeverPulled(false), 650))
+    timers.current.push(window.setTimeout(() => setLeverPulled(false), 420))
 
     const nextStrips = slotWin.map((final) =>
-      shuffleSymbols(48 + Math.floor(Math.random() * 10), final),
+      shuffleSymbols(22 + Math.floor(Math.random() * 6), final),
     )
 
     setLanded([false, false, false])
@@ -573,20 +573,17 @@ function DateSlotMachine({
     const kick = window.setTimeout(() => {
       measure()
       const targets = nextStrips.map((s) => s.length - 1)
-      // Casino timing: long spin, then each reel locks with a thud
-      const durations = [2800, 3900, 5100]
+      // Snappy casino timing — quick spin, staggered lock
+      const durations = [780, 1100, 1450]
       const begun = performance.now()
       const done = [false, false, false]
       lastTick.current = 0
 
-      // Fast cruise, then ease + tiny overshoot settle
       const spinProgress = (t: number) => {
-        if (t < 0.7) return (t / 0.7) * 0.86
-        const u = (t - 0.7) / 0.3
-        const ease = 1 - (1 - u) ** 4
-        // slight bounce past the mark then settle
-        const bounce = Math.sin(u * Math.PI) * 0.018 * (1 - u)
-        return Math.min(1, 0.86 + 0.14 * ease + bounce)
+        if (t < 0.65) return (t / 0.65) * 0.88
+        const u = (t - 0.65) / 0.35
+        const ease = 1 - (1 - u) ** 3
+        return Math.min(1, 0.88 + 0.12 * ease)
       }
 
       const tick = (now: number) => {
@@ -611,8 +608,7 @@ function DateSlotMachine({
           }
         }
 
-        // Rapid tick while any reel still spinning hard
-        if (!allDone && now - lastTick.current > 55) {
+        if (!allDone && now - lastTick.current > 40) {
           lastTick.current = now
           if (!done.every(Boolean)) playCasinoTone('tick', audioRef.current)
         }
@@ -628,32 +624,53 @@ function DateSlotMachine({
         }
       }
       raf.current = requestAnimationFrame(tick)
-    }, 280)
+    }, 90)
     timers.current.push(kick)
   }
+
+  const busy = won || spinning
 
   return (
     <div
       className={`date-slot ${spinning ? 'is-spinning' : ''} ${won ? 'is-won' : ''} ${active ? 'is-active' : 'is-idle'} ${leverPulled ? 'lever-pulled' : ''}`}
     >
-      <button
-        type="button"
-        className="date-slot-hitbox"
-        onClick={spin}
-        disabled={won || spinning}
-        aria-label={
-          won
-            ? 'Wedding date revealed: 27 January 2027'
-            : 'Pull to reveal our wedding date'
-        }
-      >
-        <div className="date-slot-frame" ref={frameRef}>
+      <div className="date-slot-frame" ref={frameRef}>
+        <div className="date-slot-stage">
           <img
             src={media.slot}
-            alt="Save the date slot machine"
+            alt=""
             className="date-slot-art"
             draggable={false}
           />
+
+          <button
+            type="button"
+            className="date-slot-hitbox"
+            onClick={spin}
+            disabled={busy}
+            aria-label={
+              won
+                ? 'Wedding date revealed: 27 January 2027'
+                : 'Pull to reveal our wedding date'
+            }
+          />
+
+          {/* Cover painted lever; animated lever sits on top */}
+          <span className="date-slot-lever-cover" aria-hidden="true" />
+          <button
+            type="button"
+            className="date-slot-lever"
+            onClick={spin}
+            disabled={busy}
+            aria-label="Pull the lever"
+            tabIndex={-1}
+          >
+            <span className="lever-mount" aria-hidden="true" />
+            <span className="lever-arm" aria-hidden="true">
+              <span className="lever-rod" />
+              <span className="lever-ball" />
+            </span>
+          </button>
 
           {active ? (
             <div className="date-slot-window" aria-live="polite">
@@ -706,7 +723,7 @@ function DateSlotMachine({
             </span>
           )}
         </div>
-      </button>
+      </div>
       {!active && !won ? (
         <p className="date-slot-hint">Pull the lever · tap to play</p>
       ) : null}

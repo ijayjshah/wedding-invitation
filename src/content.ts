@@ -52,7 +52,7 @@ export const media = {
   doors: '/brand/doors.jpg?v=light-cream',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg',
-  slot: '/brand/save-date-slot.jpg?v=clean-lever1',
+  slot: '/brand/save-date-slot.jpg?v=anim-lever4',
   logo: '/brand/logo-hm.jpg',
   nagada: '/brand/nagada.webp?v=alpha4',
   peacock: '/brand/peacock.webp?v=alpha4',
