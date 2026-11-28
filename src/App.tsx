@@ -12,8 +12,6 @@ import {
   maps,
   media,
   shuffle,
-  slotSymbols,
-  slotWin,
   story,
   venues,
 } from './content'
@@ -348,15 +346,6 @@ function DanceCouple() {
   )
 }
 
-function shuffleSymbols(count: number, final: string) {
-  const out: string[] = []
-  for (let i = 0; i < count; i += 1) {
-    out.push(slotSymbols[Math.floor(Math.random() * slotSymbols.length)])
-  }
-  out.push(final)
-  return out
-}
-
 /** Tiny casino clicks / win chime — no external audio files */
 function playCasinoTone(
   kind: 'pull' | 'tick' | 'stop' | 'win',
@@ -420,144 +409,64 @@ function playCasinoTone(
   }
 }
 
+const SLOT_GIF_MS = 6320
+
 function DateSlotMachine({
   onRevealChange,
 }: {
   onRevealChange?: (revealed: boolean) => void
 }) {
-  const [spinning, setSpinning] = useState(false)
-  const [won, setWon] = useState(false)
-  const [active, setActive] = useState(false)
-  const [leverPulled, setLeverPulled] = useState(false)
-  const [landed, setLanded] = useState([false, false, false])
-  const [strips, setStrips] = useState<string[][]>([[], [], []])
-  const [offsets, setOffsets] = useState([0, 0, 0])
-  const [cellH, setCellH] = useState(0)
-  const frameRef = useRef<HTMLDivElement>(null)
-  const reelRefs = useRef<(HTMLDivElement | null)[]>([])
+  const [mode, setMode] = useState<'idle' | 'playing' | 'done'>('idle')
+  const [gifKey, setGifKey] = useState(0)
   const timers = useRef<number[]>([])
-  const raf = useRef(0)
-  const revealed = useRef(false)
   const audioRef = useRef<AudioContext | null>(null)
-  const lastTick = useRef(0)
-
-  const measure = () => {
-    const h = reelRefs.current[0]?.clientHeight ?? 0
-    if (h > 0) setCellH(h)
-  }
+  const started = useRef(false)
 
   useEffect(() => {
-    const onResize = () => measure()
-    window.addEventListener('resize', onResize)
     return () => {
-      window.removeEventListener('resize', onResize)
       timers.current.forEach((id) => window.clearTimeout(id))
-      cancelAnimationFrame(raf.current)
       void audioRef.current?.close()
     }
   }, [])
 
   useEffect(() => {
-    if (!active) return
-    const id = window.requestAnimationFrame(() => measure())
-    return () => window.cancelAnimationFrame(id)
-  }, [active, strips])
+    onRevealChange?.(mode === 'done')
+  }, [mode, onRevealChange])
 
-  useEffect(() => {
-    onRevealChange?.(won)
-  }, [won, onRevealChange])
-
-  const spin = () => {
-    if (spinning || revealed.current) return
-
-    timers.current.forEach((id) => window.clearTimeout(id))
-    timers.current = []
-    cancelAnimationFrame(raf.current)
-
+  const play = () => {
+    if (started.current || mode !== 'idle') return
+    started.current = true
     audioRef.current = playCasinoTone('pull', audioRef.current) ?? audioRef.current
-    setLeverPulled(true)
-    timers.current.push(window.setTimeout(() => setLeverPulled(false), 420))
+    setGifKey((k) => k + 1)
+    setMode('playing')
 
-    const nextStrips = slotWin.map((final) =>
-      shuffleSymbols(22 + Math.floor(Math.random() * 6), final),
+    timers.current.push(
+      window.setTimeout(() => {
+        setMode('done')
+        playCasinoTone('win', audioRef.current)
+      }, SLOT_GIF_MS),
     )
-
-    setLanded([false, false, false])
-    setWon(false)
-    setStrips(nextStrips)
-    setOffsets([0, 0, 0])
-    setSpinning(true)
-    setActive(true)
-
-    const kick = window.setTimeout(() => {
-      measure()
-      const targets = nextStrips.map((s) => s.length - 1)
-      // Snappy casino timing — quick spin, staggered lock
-      const durations = [780, 1100, 1450]
-      const begun = performance.now()
-      const done = [false, false, false]
-      lastTick.current = 0
-
-      const spinProgress = (t: number) => {
-        if (t < 0.65) return (t / 0.65) * 0.88
-        const u = (t - 0.65) / 0.35
-        const ease = 1 - (1 - u) ** 3
-        return Math.min(1, 0.88 + 0.12 * ease)
-      }
-
-      const tick = (now: number) => {
-        const next = [0, 0, 0]
-        let allDone = true
-        for (let i = 0; i < 3; i += 1) {
-          const t = Math.min(1, (now - begun) / durations[i])
-          next[i] = targets[i] * spinProgress(t)
-          if (t < 1) {
-            allDone = false
-          } else if (!done[i]) {
-            done[i] = true
-            next[i] = targets[i]
-            playCasinoTone('stop', audioRef.current)
-            setLanded((prev) => {
-              const copy = [...prev]
-              copy[i] = true
-              return copy
-            })
-          } else {
-            next[i] = targets[i]
-          }
-        }
-
-        if (!allDone && now - lastTick.current > 40) {
-          lastTick.current = now
-          if (!done.every(Boolean)) playCasinoTone('tick', audioRef.current)
-        }
-
-        setOffsets(next)
-        if (!allDone) {
-          raf.current = requestAnimationFrame(tick)
-        } else {
-          revealed.current = true
-          setSpinning(false)
-          setWon(true)
-          playCasinoTone('win', audioRef.current)
-        }
-      }
-      raf.current = requestAnimationFrame(tick)
-    }, 90)
-    timers.current.push(kick)
   }
 
-  const busy = won || spinning
+  const src =
+    mode === 'idle'
+      ? media.slot
+      : mode === 'playing'
+        ? `${media.slotGif}${media.slotGif.includes('?') ? '&' : '?'}play=${gifKey}`
+        : media.slotFinal
 
   return (
-    <div
-      className={`date-slot ${spinning ? 'is-spinning' : ''} ${won ? 'is-won' : ''} ${active ? 'is-active' : 'is-idle'} ${leverPulled ? 'lever-pulled' : ''}`}
-    >
-      <div className="date-slot-frame" ref={frameRef}>
-        <div className="date-slot-stage">
+    <div className={`date-slot is-${mode}`}>
+      <div className="date-slot-frame">
+        <div className="date-slot-stage date-slot-stage-gif">
           <img
-            src={media.slot}
-            alt=""
+            key={mode === 'playing' ? `gif-${gifKey}` : mode}
+            src={src}
+            alt={
+              mode === 'done'
+                ? 'Wedding date revealed'
+                : 'Save the date slot machine'
+            }
             className="date-slot-art"
             draggable={false}
           />
@@ -565,90 +474,26 @@ function DateSlotMachine({
           <button
             type="button"
             className="date-slot-hitbox"
-            onClick={spin}
-            disabled={busy}
+            onClick={play}
+            disabled={mode !== 'idle'}
             aria-label={
-              won
-                ? 'Wedding date revealed: 27 January 2027'
-                : 'Pull to reveal our wedding date'
+              mode === 'done'
+                ? 'Wedding date revealed'
+                : 'Tap to reveal our wedding date'
             }
           />
 
-          {/* Cover painted lever; animated lever sits on top */}
-          <span className="date-slot-lever-cover" aria-hidden="true" />
-          <button
-            type="button"
-            className="date-slot-lever"
-            onClick={spin}
-            disabled={busy}
-            aria-label="Pull the lever"
-            tabIndex={-1}
-          >
-            <span className="lever-mount" aria-hidden="true" />
-            <span className="lever-arm" aria-hidden="true">
-              <span className="lever-rod" />
-              <span className="lever-ball" />
-            </span>
-          </button>
-
-          {active ? (
-            <div className="date-slot-window" aria-live="polite">
-              <span className="date-slot-glass" aria-hidden="true" />
-              {strips.map((strip, index) => (
-                <div
-                  key={index}
-                  ref={(el) => {
-                    reelRefs.current[index] = el
-                  }}
-                  className={`date-slot-reel reel-${index + 1} ${spinning && !landed[index] ? 'spinning' : ''} ${landed[index] ? 'landed' : ''}`}
-                >
-                  {landed[index] ? (
-                    <span className="date-slot-cell date-slot-final">
-                      {strip[strip.length - 1] ?? slotWin[index]}
-                    </span>
-                  ) : (
-                    <div
-                      className="date-slot-strip"
-                      style={{
-                        transform:
-                          cellH > 0
-                            ? `translate3d(0, ${-offsets[index] * cellH}px, 0)`
-                            : undefined,
-                      }}
-                    >
-                      {strip.map((symbol, i) => (
-                        <span
-                          key={`${index}-${i}`}
-                          className="date-slot-cell"
-                          style={cellH > 0 ? { height: cellH } : undefined}
-                        >
-                          {symbol}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          {!won ? (
+          {mode === 'idle' ? (
             <span className="date-slot-pulse" aria-hidden="true" />
-          ) : (
-            <span className="date-slot-jackpot" aria-hidden="true">
-              {Array.from({ length: 12 }, (_, i) => (
-                <i key={i} className={`jackpot-spark jackpot-spark-${i + 1}`} />
-              ))}
-            </span>
-          )}
+          ) : null}
         </div>
       </div>
-      {!active && !won ? (
-        <p className="date-slot-hint">Pull the lever · tap to play</p>
+      {mode === 'idle' ? (
+        <p className="sr-only">Tap to reveal our wedding date</p>
       ) : null}
-      {won ? (
+      {mode === 'done' ? (
         <p className="sr-only" role="status">
-          Wedding date revealed: 27 January 2027
+          Wedding date revealed
         </p>
       ) : null}
     </div>
@@ -879,11 +724,11 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     if (!doorsWide || showStarted.current) return
 
     showStarted.current = true
-    // Sequence: doors → wedding → dancing couple → slot (gentler pacing)
+    // Sequence: doors → wedding → dance → slot (dance is short)
     setPhase('wedding')
     sequenceTimers.current.push(
-      window.setTimeout(() => setPhase('couple'), 3400),
-      window.setTimeout(() => setPhase('slot'), 3400 + 8200),
+      window.setTimeout(() => setPhase('couple'), 1800),
+      window.setTimeout(() => setPhase('slot'), 1800 + 900),
     )
   }, [doorsWide, reduced])
 
