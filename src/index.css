@@ -1751,7 +1751,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #f6dfe6;
+  background: #f3d4df;
 }
 
 .date-slot-hitbox {
@@ -1768,13 +1768,22 @@ body {
   cursor: default;
 }
 
+.date-slot.is-idle .date-slot-art {
+  animation: slot-invite 2.8s ease-in-out infinite;
+}
+
 .date-slot.is-spinning .date-slot-frame {
   animation: slot-rumble 0.12s linear infinite;
 }
 
 .date-slot-pulse {
   position: absolute;
-  box-shadow: 0 0 0 0 #c4a35a55;
+  top: 46.4%;
+  left: 33.6%;
+  width: 35%;
+  height: 6.2%;
+  border-radius: 6px;
+  box-shadow: 0 0 0 0 #c4a35a88;
   animation: slot-pulse 2.2s ease-out infinite;
   pointer-events: none;
   z-index: 4;
@@ -1787,7 +1796,7 @@ body {
   overflow: hidden;
 }
 
-/* Keep overlays locked to the art, even when the viewport is wide */
+/* Full-bleed stage — cover screen while keeping machine + lever in frame */
 .date-slot-stage {
   position: absolute;
   top: 50%;
@@ -1796,42 +1805,17 @@ body {
   aspect-ratio: 935 / 1024;
   height: max(100cqh, calc(100cqw * 1024 / 935));
   width: auto;
-}
-
-/* Sticky GIF machine — portrait art fills the stage */
-.date-slot-stage-gif {
-  aspect-ratio: 432 / 473;
-  height: max(100cqh, calc(100cqw * 473 / 432));
-  width: auto;
   max-width: none;
-  /* Nudge left so the lever on the right has room */
-  translate: calc(-50% - 4vw) -50%;
+  max-height: none;
 }
 
 .date-slot-art {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 58% center;
+  object-fit: fill;
   pointer-events: none;
   user-select: none;
-}
-
-.date-slot.is-idle .date-slot-art {
-  animation: slot-invite 2.8s ease-in-out infinite;
-}
-
-.date-slot.is-playing .date-slot-art {
-  animation: none;
-}
-
-.date-slot-pulse {
-  top: 42%;
-  left: 28%;
-  width: 44%;
-  height: 22%;
-  border-radius: 8px;
 }
 
 /* Kept for layout compatibility; art lever is already removed */
@@ -1945,98 +1929,84 @@ body {
 
 .date-slot-window {
   position: absolute;
-  inset: 0;
+  /* Inset inside painted reel aperture so date never spills onto the frame */
+  top: 46.4%;
+  left: 33.6%;
+  width: 35%;
+  height: 6.2%;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 3%;
   pointer-events: none;
   z-index: 3;
-}
-
-/* Single recessed bay covering all three painted windows */
-.date-slot-aperture {
-  position: absolute;
-  top: 41.7%;
-  left: 32.6%;
-  width: 36.8%;
-  height: 12.6%;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 0;
   overflow: hidden;
-  border-radius: 3px;
-  background: #f4e8d6;
-  box-shadow: inset 0 0 0 1px #c4a35a55;
+  border-radius: 2px;
+}
+
+.date-slot-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(
+    115deg,
+    #ffffff00 0%,
+    #ffffff28 28%,
+    #ffffff00 42%,
+    #ffffff14 70%,
+    #ffffff00 100%
+  );
+  pointer-events: none;
   z-index: 4;
 }
 
-.date-slot-aperture-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  border-radius: 4px;
-  background: linear-gradient(
-    180deg,
-    #5a463866 0%,
-    #5a463822 14%,
-    transparent 30%,
-    transparent 70%,
-    #5a46381a 86%,
-    #5a46385c 100%
-  );
-  box-shadow:
-    inset 0 10px 14px #8a655833,
-    inset 0 -8px 12px #ffffff55;
-}
-
-.date-slot-aperture-glass {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  border-radius: 4px;
-  background: linear-gradient(
-    180deg,
-    #ffffff28 0%,
-    transparent 22%,
-    transparent 100%
-  );
-}
-
-/* Cylinder columns — parchment drums inside the machine */
 .date-slot-reel {
   position: relative;
-  overflow: hidden;
+  flex: 1 1 0;
   min-width: 0;
-  border-radius: 3px;
-  background:
-    linear-gradient(
-      90deg,
-      #d4c0a0 0%,
-      #f6ebda 18%,
-      #fffaf2 50%,
-      #f6ebda 82%,
-      #d4c0a0 100%
-    );
-  box-shadow:
-    inset 0 12px 16px #8a655840,
-    inset 0 -10px 14px #ffffff66,
-    inset -1px 0 0 #c4a35a33;
-  font: 700 clamp(16px, 4cqw, 26px) / 1 var(--serif);
-  letter-spacing: 0.06em;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: transparent;
+  opacity: 0;
+  font: 800 clamp(9px, 2.3cqw, 14px) / 1 var(--sans);
+  letter-spacing: 0.01em;
+  transition:
+    opacity 0.2s ease,
+    box-shadow 0.25s ease,
+    background 0.2s ease;
 }
 
-.date-slot-reel:last-child {
-  box-shadow:
-    inset 0 12px 16px #8a655840,
-    inset 0 -10px 14px #ffffff66;
+.date-slot.is-active .date-slot-reel {
+  opacity: 1;
+  background: #f0e6d8f5;
+  box-shadow: inset 0 2px 4px #c4a78c33;
+}
+
+.date-slot-reel.reel-3 {
+  font-size: clamp(8px, 1.9cqw, 12px);
+  letter-spacing: 0;
 }
 
 .date-slot-strip {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   width: 100%;
   will-change: transform;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
 }
 
 .date-slot-cell {
@@ -2045,36 +2015,36 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 0 4px;
+  padding: 0.12em 2px 0;
   box-sizing: border-box;
-  color: #a07830;
+  color: #9a6b3a;
+  text-shadow: 0 1px 0 #fffaf2;
   text-align: center;
   white-space: nowrap;
   line-height: 1;
-  background: inherit;
 }
 
-.date-slot-cell em {
-  font-style: normal;
-  font-weight: 700;
-  font-size: 1.05em;
-  text-shadow:
-    0 1px 0 #fff8e8cc,
-    0 0 1px #8a655844;
-}
-
-.date-slot-cell.is-win {
-  color: #8a6528;
-}
-
-.date-slot-cell.is-win em {
-  text-shadow:
-    0 1px 0 #fffaf0,
-    0 0 12px #c4a35a44;
+.date-slot-final {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.12em 2px 0;
+  box-sizing: border-box;
+  color: #7a4e22;
+  font-weight: 800;
+  text-shadow: 0 1px 0 #fffaf2;
+  text-align: center;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .date-slot-reel.spinning .date-slot-strip {
-  filter: blur(2.2px) brightness(1.04) contrast(1.05);
+  filter: blur(2.4px) brightness(1.08) contrast(1.1);
 }
 
 .date-slot-reel.landed .date-slot-strip {
@@ -2082,52 +2052,17 @@ body {
 }
 
 .date-slot-reel.landed {
-  animation: reel-lock 0.34s cubic-bezier(0.2, 1.35, 0.3, 1) both;
+  animation: reel-lock 0.35s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+  box-shadow: inset 0 3px 6px #c4a78c40;
+}
+
+.date-slot-reel.landed .date-slot-cell {
+  color: #7a4e22;
+  font-weight: 800;
 }
 
 .date-slot.is-won .date-slot-reel.landed {
-  animation: reel-jackpot 0.85s ease-in-out 2;
-}
-
-/* Covers painted “TAP TO REVEAL…” when the date lands */
-.date-slot-footer-panel {
-  position: absolute;
-  z-index: 5;
-  left: 32.8%;
-  top: 56.4%;
-  width: 36.4%;
-  height: 9.2%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  border-radius: 2px;
-  opacity: 0;
-}
-
-.date-slot-footer-panel.is-revealed {
-  opacity: 1;
-  background: linear-gradient(180deg, #f8f0e4 0%, #f3e6d2 55%, #efe0cb 100%);
-  animation: win-fade 0.5s ease both;
-}
-
-.date-slot-day {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #a07830;
-  font: 600 clamp(14px, 3cqw, 20px) / 1.2 var(--serif);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.date-slot-day span {
-  color: #c4a35a;
-  font-size: 0.72em;
-  letter-spacing: 0;
+  animation: reel-jackpot 0.9s ease-in-out 2;
 }
 
 .date-slot-hint {
@@ -3054,13 +2989,43 @@ nav {
     max-width: 100%;
   }
 
+  .date-slot-stage {
+    /* Cover the phone; keep machine centered and lever visible */
+    height: max(100cqh, calc(100cqw * 1024 / 935));
+    width: auto;
+    max-height: none;
+    translate: -53% -50%;
+  }
+
+  /* Keep the lever graphic on the machine body (tap works via full hitbox) */
+  .date-slot-lever {
+    left: 68%;
+    width: 14%;
+  }
+
+  .date-slot-hint {
+    z-index: 8;
+  }
+
   .date-slot-cell,
   .date-slot-final {
-    font-size: clamp(12px, 3.6vw, 18px);
+    font-size: clamp(11px, 3.4vw, 16px);
+  }
+
+  .date-slot-hint {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    font-size: 10px;
+    padding: 5px 10px;
+  }
+
+  .dance-couple-img {
+    width: min(92%, 360px);
+    max-height: min(70%, 58svh);
   }
 
   .invite-caption {
     width: min(86%, 240px);
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .invite-caption-title {
