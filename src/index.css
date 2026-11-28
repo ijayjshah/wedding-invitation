@@ -1804,6 +1804,8 @@ body {
   height: max(100cqh, calc(100cqw * 473 / 432));
   width: auto;
   max-width: none;
+  /* Nudge left so the lever on the right has room */
+  translate: calc(-50% - 4vw) -50%;
 }
 
 .date-slot-art {
@@ -1811,6 +1813,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 58% center;
   pointer-events: none;
   user-select: none;
 }
