@@ -52,7 +52,7 @@ export const media = {
   doors: '/brand/doors.jpg?v=light-cream',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg',
-  slot: '/brand/save-date-slot.jpg?v=cover-handle',
+  slot: '/brand/save-date-slot.jpg?v=clean-lever1',
   logo: '/brand/logo-hm.jpg',
   nagada: '/brand/nagada.webp?v=alpha4',
   peacock: '/brand/peacock.webp?v=alpha4',
@@ -81,16 +81,22 @@ export const story = [
     date: '2025',
     title: 'When our paths crossed',
     text: 'The beginning of a story only we could write.',
+    image: '/story/story-paths.jpg',
+    imageAlt: 'Sample photo — the day our paths first crossed',
   },
   {
     date: '2026',
     title: 'All the little moments',
     text: 'The laughter, the adventures, and the memories we hold close.',
+    image: '/story/story-moments.jpg',
+    imageAlt: 'Sample photo — little moments along the way',
   },
   {
     date: '29th January 2027',
     title: 'Our forever begins',
     text: 'We can’t wait to celebrate our next chapter with you.',
+    image: '/story/story-forever.jpg',
+    imageAlt: 'Sample photo — our forever begins',
   },
 ]
 

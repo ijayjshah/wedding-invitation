@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, FormEvent, PointerEvent as ReactPointerEvent } from 'react'
+import type {
+  CSSProperties,
+  FormEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from 'react'
 import {
   celebration,
   couple,
@@ -16,7 +21,7 @@ import {
 const clamp = (value: number, min = 0, max = 1) =>
   Math.max(min, Math.min(max, value))
 
-function useInView<T extends HTMLElement>(margin = '0px 0px -12% 0px') {
+function useInView<T extends HTMLElement>(margin = '0px 0px -10% 0px') {
   const ref = useRef<T | null>(null)
   const [visible, setVisible] = useState(false)
 
@@ -30,13 +35,36 @@ function useInView<T extends HTMLElement>(margin = '0px 0px -12% 0px') {
           observer.disconnect()
         }
       },
-      { rootMargin: margin, threshold: 0.18 },
+      { rootMargin: margin, threshold: 0.12 },
     )
     observer.observe(node)
     return () => observer.disconnect()
   }, [margin])
 
   return { ref, visible }
+}
+
+function Reveal({
+  children,
+  className = '',
+  delay = 0,
+  variant = 'up',
+}: {
+  children: ReactNode
+  className?: string
+  delay?: number
+  variant?: 'up' | 'fade' | 'scale' | 'left' | 'right'
+}) {
+  const { ref, visible } = useInView<HTMLDivElement>()
+  return (
+    <div
+      ref={ref}
+      className={`reveal reveal-${variant} ${visible ? 'is-inview' : ''} ${className}`}
+      style={{ '--reveal-delay': `${delay}ms` } as CSSProperties}
+    >
+      {children}
+    </div>
+  )
 }
 
 function EventInviteFx({ tone }: { tone: (typeof events)[number]['tone'] }) {
@@ -82,6 +110,28 @@ function EventInviteFx({ tone }: { tone: (typeof events)[number]['tone'] }) {
   )
 }
 
+const eventMotifs: Record<
+  (typeof events)[number]['tone'],
+  { src: string; place: string }[]
+> = {
+  haldi: [
+    { src: media.flowers, place: 'motif-event motif-event-tl' },
+    { src: media.flowers, place: 'motif-event motif-event-br' },
+  ],
+  wedding: [
+    { src: media.peacock, place: 'motif-event motif-event-tr' },
+    { src: media.flowers, place: 'motif-event motif-event-bl' },
+  ],
+  sangeet: [
+    { src: media.nagada, place: 'motif-event motif-event-tl' },
+    { src: media.nagada, place: 'motif-event motif-event-tr motif-flip' },
+  ],
+  reception: [
+    { src: media.elephant, place: 'motif-event motif-event-bl' },
+    { src: media.elephant, place: 'motif-event motif-event-br motif-flip' },
+  ],
+}
+
 function EventInviteCard({
   event,
   index,
@@ -90,6 +140,7 @@ function EventInviteCard({
   index: number
 }) {
   const { ref, visible } = useInView<HTMLElement>()
+  const motifs = eventMotifs[event.tone] ?? []
 
   return (
     <article
@@ -97,15 +148,25 @@ function EventInviteCard({
       className={`event-invite event-invite-${event.tone} ${visible ? 'is-inview' : ''}`}
       style={{ '--invite-i': index } as CSSProperties}
     >
-      <div className="event-invite-frame">
-        <img
-          className="event-invite-art"
-          src={event.art}
-          alt={`${event.title} — ${event.date}`}
-          loading="lazy"
-        />
-        <EventInviteFx tone={event.tone} />
-        <span className="event-invite-shine" aria-hidden="true" />
+      <div className="event-invite-stage">
+        {motifs.map((motif, i) => (
+          <MotifGif
+            key={`${event.id}-${i}`}
+            src={motif.src}
+            className={motif.place}
+            imgClassName="motif-gif"
+          />
+        ))}
+        <div className="event-invite-frame">
+          <img
+            className="event-invite-art"
+            src={event.art}
+            alt={`${event.title} — ${event.date}`}
+            loading="lazy"
+          />
+          <EventInviteFx tone={event.tone} />
+          <span className="event-invite-shine" aria-hidden="true" />
+        </div>
       </div>
       <div className="event-invite-meta">
         <p className="event-kicker">
@@ -594,13 +655,6 @@ function DateSlotMachine({
             draggable={false}
           />
 
-          {/* Animated lever overlaid exactly on the painted handle */}
-          <span className="date-slot-arm" aria-hidden="true">
-            <span className="date-slot-arm-mount" />
-            <span className="date-slot-arm-shaft" />
-            <span className="date-slot-arm-knob" />
-          </span>
-
           {active ? (
             <div className="date-slot-window" aria-live="polite">
               <span className="date-slot-glass" aria-hidden="true" />
@@ -688,26 +742,19 @@ function CeremonyMotifs({
   openAmount: number
   phase: ShowPhase
 }) {
-  const onFirstPage = phase === 'doors'
+  // Keep entrance light — peacock only on the first (doors) screen
+  if (phase !== 'doors') return null
   return (
     <div
       className="ceremony-motifs"
       aria-hidden="true"
       style={{ opacity: 0.85 + openAmount * 0.15 }}
     >
-      <MotifGif src={media.elephant} className="motif-elephant motif-elephant-l" imgClassName="motif-gif" />
-      <MotifGif src={media.elephant} className="motif-elephant motif-elephant-r" imgClassName="motif-gif" />
-      <MotifGif src={media.nagada} className="motif-nagada motif-nagada-l" imgClassName="motif-gif" />
-      <MotifGif src={media.nagada} className="motif-nagada motif-nagada-r" imgClassName="motif-gif" />
-      <MotifGif src={media.flowers} className="motif-flowers motif-flowers-l" imgClassName="motif-gif" />
-      <MotifGif src={media.flowers} className="motif-flowers motif-flowers-r" imgClassName="motif-gif" />
-      {onFirstPage ? (
-        <MotifGif
-          src={media.peacock}
-          className="motif-peacock motif-peacock-main"
-          imgClassName="motif-gif"
-        />
-      ) : null}
+      <MotifGif
+        src={media.peacock}
+        className="motif-peacock motif-peacock-main"
+        imgClassName="motif-gif"
+      />
     </div>
   )
 }
@@ -807,8 +854,6 @@ function BrandStage({
         </div>
       </div>
 
-      <FloatingPetals />
-      <PeacockFeathers openAmount={openAmount} />
     </div>
     <CeremonyMotifs openAmount={openAmount} phase={phase} />
     </div>
@@ -898,11 +943,11 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     if (!doorsWide || showStarted.current) return
 
     showStarted.current = true
-    // Sequence: doors → wedding → dancing couple → slot
+    // Sequence: doors → wedding → dancing couple → slot (gentler pacing)
     setPhase('wedding')
     sequenceTimers.current.push(
-      window.setTimeout(() => setPhase('couple'), 3000),
-      window.setTimeout(() => setPhase('slot'), 3000 + 7500),
+      window.setTimeout(() => setPhase('couple'), 3400),
+      window.setTimeout(() => setPhase('slot'), 3400 + 8200),
     )
   }, [doorsWide, reduced])
 
@@ -1000,17 +1045,24 @@ function VenueGallery({
   address,
   map,
   photos,
+  index = 0,
 }: {
   title: string
   subtitle: string
   address: string
   map: string
   photos: string[]
+  index?: number
 }) {
   const [shots] = useState(() => shuffle(photos).slice(0, 4))
+  const { ref, visible } = useInView<HTMLElement>()
 
   return (
-    <article className="venue-card">
+    <article
+      ref={ref}
+      className={`venue-card reveal reveal-up ${visible ? 'is-inview' : ''}`}
+      style={{ '--reveal-delay': `${index * 120}ms` } as CSSProperties}
+    >
       <div className="venue-card-copy">
         <p className="eyebrow">{subtitle}</p>
         <h3>{title}</h3>
@@ -1020,9 +1072,9 @@ function VenueGallery({
         </a>
       </div>
       <div className="venue-mosaic" aria-label={`${title} photos`}>
-        {shots.map((src, index) => (
-          <figure key={src} className={`venue-shot venue-shot-${index + 1}`}>
-            <img src={src} alt={`${title} glimpse ${index + 1}`} loading="lazy" />
+        {shots.map((src, shotIndex) => (
+          <figure key={src} className={`venue-shot venue-shot-${shotIndex + 1}`}>
+            <img src={src} alt={`${title} glimpse ${shotIndex + 1}`} loading="lazy" />
           </figure>
         ))}
       </div>
@@ -1069,10 +1121,10 @@ function RsvpForm() {
         maxLength={100}
       />
 
-      <fieldset>
+      <fieldset className="attendance-field">
         <legend>Will you join us?</legend>
         <div className="attendance-options">
-          <label>
+          <label className={`attendance-choice ${attendance === 'yes' ? 'is-selected' : ''}`}>
             <input
               type="radio"
               name="attendance"
@@ -1080,9 +1132,10 @@ function RsvpForm() {
               checked={attendance === 'yes'}
               onChange={() => setAttendance('yes')}
             />
-            Yes, I’ll be there
+            <span className="attendance-mark" aria-hidden="true" />
+            <span className="attendance-text">Yes, I’ll be there</span>
           </label>
-          <label>
+          <label className={`attendance-choice ${attendance === 'no' ? 'is-selected' : ''}`}>
             <input
               type="radio"
               name="attendance"
@@ -1090,7 +1143,8 @@ function RsvpForm() {
               checked={attendance === 'no'}
               onChange={() => setAttendance('no')}
             />
-            Sorry, I can’t attend
+            <span className="attendance-mark" aria-hidden="true" />
+            <span className="attendance-text">Sorry, I can’t attend</span>
           </label>
         </div>
       </fieldset>
@@ -1160,9 +1214,11 @@ export default function App() {
           className="section countdown"
           aria-label="Countdown to our celebration"
         >
-          <p className="eyebrow">Counting every moment</p>
-          <h2>Until our forever begins.</h2>
-          <div className="countdown-grid">
+          <Reveal className="section-head">
+            <p className="eyebrow">Counting every moment</p>
+            <h2>Until our forever begins.</h2>
+          </Reveal>
+          <Reveal className="countdown-grid" delay={120} variant="scale">
             <div>
               <strong>{String(countdown.days).padStart(2, '0')}</strong>
               <span>Days</span>
@@ -1179,28 +1235,46 @@ export default function App() {
               <strong>{String(countdown.seconds).padStart(2, '0')}</strong>
               <span>Seconds</span>
             </div>
-          </div>
-          <p>{celebration.beginLabel}</p>
+          </Reveal>
+          <Reveal delay={220} variant="fade">
+            <p>{celebration.beginLabel}</p>
+          </Reveal>
         </section>
 
         <section className="story-section" aria-label="Our story">
-          <p className="eyebrow">Every love has a story</p>
-          <h2>Our Story.</h2>
+          <Reveal className="section-head">
+            <p className="eyebrow">Every love has a story</p>
+            <h2>Our Story.</h2>
+          </Reveal>
           <div className="story-timeline">
-            {story.map((moment) => (
-              <article className="story-moment" key={moment.title}>
-                <div className="story-spacer" />
-                <div className="story-marker" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 21s-7-4.6-7-10a4.5 4.5 0 0 1 8.3-2.4A4.5 4.5 0 0 1 19 11c0 5.4-7 10-7 10z" />
-                  </svg>
-                </div>
-                <div className="story-copy">
-                  <p className="story-date">{moment.date}</p>
-                  <h3>{moment.title}</h3>
-                  <p>{moment.text}</p>
-                </div>
-              </article>
+            {story.map((moment, index) => (
+              <Reveal
+                key={moment.title}
+                delay={index * 100}
+                variant={index % 2 === 0 ? 'left' : 'right'}
+              >
+                <article
+                  className={`story-moment ${index % 2 === 0 ? 'is-photo-left' : 'is-photo-right'}`}
+                >
+                  <figure className="story-photo">
+                    <img
+                      src={moment.image}
+                      alt={moment.imageAlt}
+                      loading="lazy"
+                    />
+                  </figure>
+                  <div className="story-marker" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 21s-7-4.6-7-10a4.5 4.5 0 0 1 8.3-2.4A4.5 4.5 0 0 1 19 11c0 5.4-7 10-7 10z" />
+                    </svg>
+                  </div>
+                  <div className="story-copy">
+                    <p className="story-date">{moment.date}</p>
+                    <h3>{moment.title}</h3>
+                    <p>{moment.text}</p>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -1210,11 +1284,13 @@ export default function App() {
           className="section celebrations-section"
           aria-label="Celebrations"
         >
-          <p className="eyebrow">A celebration of love</p>
-          <h2>Three days. A lifetime of memories.</h2>
-          <p className="section-intro">
-            Scroll through each invite — every celebration has its own night to remember.
-          </p>
+          <Reveal className="section-head">
+            <p className="eyebrow">A celebration of love</p>
+            <h2>Three days. A lifetime of memories.</h2>
+            <p className="section-intro">
+              Scroll through each invite — every celebration has its own night to remember.
+            </p>
+          </Reveal>
           <div className="event-invite-list">
             {events.map((event, index) => (
               <EventInviteCard key={event.id} event={event} index={index} />
@@ -1223,12 +1299,14 @@ export default function App() {
         </section>
 
         <section id="venue" className="venue-galleries" aria-label="Venue">
-          <p className="eyebrow">Meet us here</p>
-          <h2>Where love gathers.</h2>
-          <p className="section-intro">
-            Two beautiful places in {celebration.city}. A little preview of where
-            we’ll celebrate together.
-          </p>
+          <Reveal className="section-head">
+            <p className="eyebrow">Meet us here</p>
+            <h2>Where love gathers.</h2>
+            <p className="section-intro">
+              Two beautiful places in {celebration.city}. A little preview of where
+              we’ll celebrate together.
+            </p>
+          </Reveal>
           <div className="venue-stack">
             <VenueGallery
               title={venues.wedding.name}
@@ -1236,6 +1314,7 @@ export default function App() {
               address={venues.wedding.address}
               map={venues.wedding.map}
               photos={venues.wedding.photos}
+              index={0}
             />
             <VenueGallery
               title={venues.celebrations.name}
@@ -1243,58 +1322,54 @@ export default function App() {
               address={venues.celebrations.address}
               map={venues.celebrations.map}
               photos={venues.celebrations.photos}
+              index={1}
             />
           </div>
-          <p style={{ marginTop: 28 }}>
-            <a
-              className="button"
-              href={maps.wedding}
-              target="_blank"
-              rel="noreferrer"
-              style={{ marginRight: 12 }}
-            >
+          <Reveal className="venue-map-actions" delay={160} variant="fade">
+            <a className="button" href={maps.wedding} target="_blank" rel="noreferrer">
               Wedding map
             </a>
             <a
-              className="button"
+              className="button button-ghost"
               href={maps.otherEvents}
               target="_blank"
               rel="noreferrer"
-              style={{ background: 'transparent', color: 'var(--rose-ink)' }}
             >
               Celebrations map
             </a>
-          </p>
+          </Reveal>
         </section>
 
         <section id="rsvp" className="rsvp-section" aria-label="RSVP">
-          <div className="rsvp-photo">
+          <Reveal variant="left" className="rsvp-photo">
             <img
               src="/event-wedding.png"
               alt="An illustrated celebration portrait"
               loading="lazy"
             />
             <span>our forever, with you.</span>
-          </div>
-          <div className="rsvp-content">
+          </Reveal>
+          <Reveal variant="right" delay={140} className="rsvp-content">
             <p className="eyebrow">We saved you a seat</p>
             <h2>Celebrate with us.</h2>
             <p>Your presence will make our celebration complete.</p>
             <RsvpForm />
-          </div>
+          </Reveal>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <p className="eyebrow">Come for the wedding. Stay for the memories.</p>
-        <h2>
-          {couple.partnerOne} & {couple.partnerTwo}
-        </h2>
-        <p>
-          {celebration.dateRange} · {celebration.city}
-        </p>
-        <p className="tag">{couple.hashtag}</p>
-      </footer>
+      <Reveal variant="fade" className="footer-reveal">
+        <footer className="site-footer">
+          <p className="eyebrow">Come for the wedding. Stay for the memories.</p>
+          <h2>
+            {couple.partnerOne} & {couple.partnerTwo}
+          </h2>
+          <p>
+            {celebration.dateRange} · {celebration.city}
+          </p>
+          <p className="tag">{couple.hashtag}</p>
+        </footer>
+      </Reveal>
     </>
   )
 }
