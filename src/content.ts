@@ -1,8 +1,8 @@
 export const couple = {
-  partnerOne: 'Partner One',
-  partnerTwo: 'Partner Two',
-  short: 'P & P',
-  hashtag: '#OurForever',
+  partnerOne: 'Harshil',
+  partnerTwo: 'Megha',
+  short: 'H & M',
+  hashtag: '#HarshilWedsMegha',
 }
 
 export const celebration = {
@@ -49,8 +49,29 @@ export const media = {
   music: '/media/wedding-music.mp3?v=pixabay-wedding-165605',
   musicTitle: 'Wedding',
   musicArtist: 'The_Mountain',
-  villa: '/villa.png',
+  doors: '/brand/doors.jpg',
+  reveal: '/brand/invitation-reveal.jpg',
+  couple: '/brand/couple-dance.jpg',
+  slot: '/brand/save-date-slot.jpg',
+  logo: '/brand/logo-hm.jpg',
 }
+
+/** Symbols that scroll past while reels juggle */
+export const slotSymbols = [
+  '❀',
+  '✦',
+  '27',
+  'JAN',
+  '2027',
+  '♡',
+  '14',
+  'FEB',
+  '2026',
+  '08',
+  'MAR',
+] as const
+
+export const slotWin = ['27', 'JAN', '2027'] as const
 
 export const story = [
   {

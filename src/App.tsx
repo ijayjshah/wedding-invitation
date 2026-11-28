@@ -7,6 +7,8 @@ import {
   maps,
   media,
   shuffle,
+  slotSymbols,
+  slotWin,
   story,
   venues,
 } from './content'
@@ -34,37 +36,9 @@ function useCountdown(targetIso: string) {
 
 function WeddingEmblem() {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      className="wedding-emblem"
-      aria-hidden="true"
-    >
-      <rect
-        x="6"
-        y="6"
-        width="52"
-        height="52"
-        rx="8"
-        fill="#fff7f9"
-        stroke="#d48a9c"
-        strokeWidth="1.5"
-      />
-      <text
-        x="32"
-        y="34"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fill="#4a3040"
-        fontFamily="Cormorant Garamond, Georgia, serif"
-        fontSize="18"
-      >
-        {couple.short}
-      </text>
-      <path
-        d="M46 14c-2.2 0-3.4 1.4-3.8 2.2C41.8 15.4 40.6 14 38.4 14c-2.6 0-4.2 2-4.2 4.4 0 4.2 5.2 8.2 8 10.2 2.8-2 8-6 8-10.2 0-2.4-1.6-4.4-4.2-4.4z"
-        fill="#d48a9c"
-      />
-    </svg>
+    <span className="brand-logo" aria-hidden="true">
+      <img src={media.logo} alt="" className="brand-logo-img" />
+    </span>
   )
 }
 
@@ -133,70 +107,407 @@ function MusicPlayer({
   )
 }
 
-function VillaDoors({ openAmount }: { openAmount: number }) {
-  const left = `perspective(1000px) rotateY(${-openAmount * 100}deg)`
-  const right = `perspective(1000px) rotateY(${openAmount * 100}deg)`
+function PeacockFeatherMark({
+  className = '',
+  id,
+}: {
+  className?: string
+  id: string
+}) {
+  const bodyId = `feather-body-${id}`
+  const eyeId = `feather-eye-${id}`
 
   return (
-    <div className="villa-plane">
-      <div className="door-light" />
-      <svg
-        viewBox="0 0 1672 941"
-        className="villa-base"
-        aria-hidden="true"
+    <svg
+      className={className}
+      viewBox="0 0 64 140"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={bodyId} x1="18" y1="20" x2="48" y2="78">
+          <stop offset="0%" stopColor="#5ec4a8" />
+          <stop offset="45%" stopColor="#2f7f9e" />
+          <stop offset="100%" stopColor="#24557a" />
+        </linearGradient>
+        <radialGradient id={eyeId} cx="50%" cy="45%" r="60%">
+          <stop offset="0%" stopColor="#f6e08a" />
+          <stop offset="35%" stopColor="#3ec7a0" />
+          <stop offset="70%" stopColor="#2b6fbf" />
+          <stop offset="100%" stopColor="#173a6b" />
+        </radialGradient>
+      </defs>
+      <path
+        d="M32 136 C30 96 28 72 32 18"
+        stroke="#2f6b5a"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M32 18 C18 34 12 52 18 68 C24 84 40 84 46 68 C52 52 46 34 32 18Z"
+        fill={`url(#${bodyId})`}
+        stroke="#1f4d5c"
+        strokeWidth="1.2"
+      />
+      <ellipse cx="32" cy="48" rx="9" ry="12" fill={`url(#${eyeId})`} />
+      <ellipse cx="32" cy="48" rx="4.2" ry="5.5" fill="#1a2740" />
+      <circle cx="32" cy="46.5" r="1.6" fill="#f4e7a8" />
+      <path
+        d="M22 70 C26 78 38 78 42 70"
+        stroke="#c9a24a"
+        strokeWidth="1"
+        opacity="0.7"
+      />
+    </svg>
+  )
+}
+
+function FloatingPetals() {
+  return (
+    <div className="petal-field" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <span key={i} className={`petal petal-${i + 1}`} />
+      ))}
+    </div>
+  )
+}
+
+function PeacockFeathers({ openAmount }: { openAmount: number }) {
+  return (
+    <div
+      className="feather-field"
+      aria-hidden="true"
+      style={{ opacity: 0.35 + openAmount * 0.65 }}
+    >
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} className={`feather-wrap feather-wrap-${i + 1}`}>
+          <PeacockFeatherMark id={`f${i}`} className="feather-svg" />
+        </span>
+      ))}
+    </div>
+  )
+}
+
+type ShowPhase = 'doors' | 'wedding' | 'couple' | 'slot'
+
+function SceneFx({ tone = 'wedding' }: { tone?: 'wedding' | 'couple' }) {
+  return (
+    <div className={`scene-fx scene-fx-${tone}`} aria-hidden="true">
+      <span className="scene-shimmer" />
+      <span className="scene-spark scene-spark-1" />
+      <span className="scene-spark scene-spark-2" />
+      <span className="scene-spark scene-spark-3" />
+      <span className="scene-spark scene-spark-4" />
+      <span className="scene-spark scene-spark-5" />
+      <span className="scene-dust scene-dust-1" />
+      <span className="scene-dust scene-dust-2" />
+      <span className="scene-dust scene-dust-3" />
+      <span className="scene-dust scene-dust-4" />
+    </div>
+  )
+}
+
+function PeacockTailMotion() {
+  return (
+    <div className="peacock-tail" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, i) => (
+        <span key={i} className={`peacock-plume peacock-plume-${i + 1}`}>
+          <PeacockFeatherMark id={`tail${i}`} className="peacock-plume-svg" />
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function WeddingCard() {
+  return (
+    <div className="wedding-card" aria-label="Wedding invitation">
+      <img
+        src={media.reveal}
+        alt="Harshil and Megha wedding invitation"
+        className="wedding-card-img"
+      />
+      <PeacockTailMotion />
+      <SceneFx tone="wedding" />
+      <p className="wedding-card-caption">Our forever begins</p>
+    </div>
+  )
+}
+
+function DanceCouple() {
+  return (
+    <div className="dance-couple" aria-label="Harshil and Megha">
+      <img
+        src={media.couple}
+        alt="Harshil and Megha"
+        className="dance-couple-img"
+      />
+      <SceneFx tone="couple" />
+      <p className="dance-couple-caption">May I have this dance?</p>
+    </div>
+  )
+}
+
+function shuffleSymbols(count: number, final: string) {
+  const out: string[] = []
+  for (let i = 0; i < count; i += 1) {
+    out.push(slotSymbols[Math.floor(Math.random() * slotSymbols.length)])
+  }
+  out.push(final)
+  return out
+}
+
+function DateSlotMachine({
+  onRevealChange,
+}: {
+  onRevealChange?: (revealed: boolean) => void
+}) {
+  const [spinning, setSpinning] = useState(false)
+  const [won, setWon] = useState(false)
+  const [active, setActive] = useState(false)
+  const [landed, setLanded] = useState([false, false, false])
+  const [strips, setStrips] = useState<string[][]>([[], [], []])
+  const [offsets, setOffsets] = useState([0, 0, 0])
+  const [cellH, setCellH] = useState(0)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const reelRefs = useRef<(HTMLDivElement | null)[]>([])
+  const timers = useRef<number[]>([])
+  const raf = useRef(0)
+  const revealed = useRef(false)
+
+  const measure = () => {
+    const h = reelRefs.current[0]?.clientHeight ?? 0
+    if (h > 0) setCellH(h)
+  }
+
+  useEffect(() => {
+    const onResize = () => measure()
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      timers.current.forEach((id) => window.clearTimeout(id))
+      cancelAnimationFrame(raf.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!active) return
+    const id = window.requestAnimationFrame(() => measure())
+    return () => window.cancelAnimationFrame(id)
+  }, [active, strips])
+
+  useEffect(() => {
+    onRevealChange?.(won)
+  }, [won, onRevealChange])
+
+  const spin = () => {
+    // Date stays hidden until the first tap; after reveal, stay on the date
+    if (spinning || revealed.current) return
+
+    const nextStrips = slotWin.map((final) =>
+      shuffleSymbols(40 + Math.floor(Math.random() * 8), final),
+    )
+
+    setLanded([false, false, false])
+    setWon(false)
+    setStrips(nextStrips)
+    setOffsets([0, 0, 0])
+    setSpinning(true)
+    setActive(true)
+
+    timers.current.forEach((id) => window.clearTimeout(id))
+    timers.current = []
+    cancelAnimationFrame(raf.current)
+
+    const kick = window.setTimeout(() => {
+      measure()
+      const targets = nextStrips.map((s) => s.length - 1)
+      const durations = [2500, 3400, 4300]
+      const begun = performance.now()
+      const done = [false, false, false]
+      const spinProgress = (t: number) => {
+        if (t < 0.62) return (t / 0.62) * 0.78
+        const u = (t - 0.62) / 0.38
+        return 0.78 + 0.22 * (1 - (1 - u) ** 3)
+      }
+
+      const tick = (now: number) => {
+        const next = [0, 0, 0]
+        let allDone = true
+        for (let i = 0; i < 3; i += 1) {
+          const t = Math.min(1, (now - begun) / durations[i])
+          next[i] = targets[i] * spinProgress(t)
+          if (t < 1) {
+            allDone = false
+          } else if (!done[i]) {
+            done[i] = true
+            next[i] = targets[i]
+            setLanded((prev) => {
+              const copy = [...prev]
+              copy[i] = true
+              return copy
+            })
+          } else {
+            next[i] = targets[i]
+          }
+        }
+        setOffsets(next)
+        if (!allDone) {
+          raf.current = requestAnimationFrame(tick)
+        } else {
+          revealed.current = true
+          setSpinning(false)
+          setWon(true)
+        }
+      }
+      raf.current = requestAnimationFrame(tick)
+    }, 60)
+    timers.current.push(kick)
+  }
+
+  return (
+    <div
+      className={`date-slot ${spinning ? 'is-spinning' : ''} ${won ? 'is-won' : ''} ${active ? 'is-active' : 'is-idle'}`}
+    >
+      <button
+        type="button"
+        className="date-slot-hitbox"
+        onClick={spin}
+        disabled={won || spinning}
+        aria-label={
+          won
+            ? 'Wedding date revealed: 27 January 2027'
+            : 'Tap to reveal our wedding date'
+        }
       >
-        <defs>
-          <mask id="villa-hole">
-            <rect width="1672" height="941" fill="white" />
-            <path
-              d="M658 578 V234 Q658 90 824 90 Q986 90 986 234 V578Z"
-              fill="black"
-            />
-          </mask>
-        </defs>
-        <image
-          href={media.villa}
-          width="1672"
-          height="941"
-          mask="url(#villa-hole)"
-        />
-      </svg>
-      <svg
-        viewBox="0 0 1672 941"
-        className="door door-left"
-        style={{ transform: left }}
-        aria-hidden="true"
+        <div className="date-slot-frame" ref={frameRef}>
+          <img
+            src={media.slot}
+            alt="Save the date slot machine"
+            className="date-slot-art"
+            draggable={false}
+          />
+          {/* Reels only mount once the guest taps — art flowers stay until then */}
+          {active ? (
+            <div className="date-slot-window" aria-live="polite">
+              {strips.map((strip, index) => (
+                <div
+                  key={index}
+                  ref={(el) => {
+                    reelRefs.current[index] = el
+                  }}
+                  className={`date-slot-reel reel-${index + 1} ${spinning && !landed[index] ? 'spinning' : ''} ${landed[index] ? 'landed' : ''}`}
+                >
+                  <div
+                    className="date-slot-strip"
+                    style={{
+                      transform:
+                        cellH > 0
+                          ? `translate3d(0, ${-offsets[index] * cellH}px, 0)`
+                          : undefined,
+                    }}
+                  >
+                    {strip.map((symbol, i) => (
+                      <span
+                        key={`${index}-${i}`}
+                        className="date-slot-cell"
+                        style={cellH > 0 ? { height: cellH } : undefined}
+                      >
+                        {symbol}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {!won ? <span className="date-slot-pulse" aria-hidden="true" /> : null}
+        </div>
+      </button>
+      {won ? (
+        <p className="date-slot-win" role="status">
+          <strong>27</strong> · <strong>JAN</strong> · <strong>2027</strong>
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function BrandStage({
+  openAmount,
+  phase,
+  onSlotReveal,
+}: {
+  openAmount: number
+  phase: ShowPhase
+  onSlotReveal?: (revealed: boolean) => void
+}) {
+  const swing = openAmount * 88
+  const slide = openAmount * 8
+  const doorsGone = phase !== 'doors'
+
+  return (
+    <div className={`brand-stage phase-${phase}`}>
+      <div
+        className="brand-reveal"
+        style={{
+          opacity: phase === 'doors' ? 0.2 + openAmount * 0.35 : 0,
+          transform: `scale(${1.04 - openAmount * 0.04})`,
+        }}
       >
-        <defs>
-          <clipPath id="left-door">
-            <path d="M658 578 V234 Q658 90 824 90 V578Z" />
-          </clipPath>
-        </defs>
-        <image
-          href={media.villa}
-          width="1672"
-          height="941"
-          clipPath="url(#left-door)"
-        />
-      </svg>
-      <svg
-        viewBox="0 0 1672 941"
-        className="door door-right"
-        style={{ transform: right }}
-        aria-hidden="true"
+        <img src={media.reveal} alt="" className="brand-reveal-img" />
+        <div className="brand-reveal-glow" />
+      </div>
+
+      <div
+        className={`brand-show wedding-show ${phase === 'wedding' ? 'active' : ''}`}
+        aria-hidden={phase !== 'wedding'}
       >
-        <defs>
-          <clipPath id="right-door">
-            <path d="M824 90 Q986 90 986 234 V578 H824Z" />
-          </clipPath>
-        </defs>
-        <image
-          href={media.villa}
-          width="1672"
-          height="941"
-          clipPath="url(#right-door)"
-        />
-      </svg>
+        <WeddingCard />
+      </div>
+
+      <div
+        className={`brand-show couple-show ${phase === 'couple' ? 'active' : ''}`}
+        aria-hidden={phase !== 'couple'}
+      >
+        <DanceCouple />
+      </div>
+
+      <div
+        className={`brand-show slot-show ${phase === 'slot' ? 'active' : ''}`}
+        aria-hidden={phase !== 'slot'}
+      >
+        <DateSlotMachine onRevealChange={onSlotReveal} />
+      </div>
+
+      <div
+        className="brand-doors"
+        style={{
+          perspective: '1400px',
+          opacity: doorsGone ? 0 : 1,
+          pointerEvents: doorsGone ? 'none' : 'auto',
+        }}
+      >
+        <div
+          className="brand-door brand-door-left"
+          style={{
+            transform: `translateX(${-slide}%) rotateY(${-swing}deg)`,
+          }}
+        >
+          <img src={media.doors} alt="" />
+        </div>
+        <div
+          className="brand-door brand-door-right"
+          style={{
+            transform: `translateX(${slide}%) rotateY(${swing}deg)`,
+          }}
+        >
+          <img src={media.doors} alt="" />
+        </div>
+      </div>
+
+      <FloatingPetals />
+      <PeacockFeathers openAmount={openAmount} />
     </div>
   )
 }
@@ -205,6 +516,18 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   const sectionRef = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
   const [reduced, setReduced] = useState(false)
+  const [phase, setPhase] = useState<ShowPhase>('doors')
+  const [dateRevealed, setDateRevealed] = useState(false)
+  const onSlotReveal = useCallback((revealed: boolean) => {
+    setDateRevealed(revealed)
+  }, [])
+  const showStarted = useRef(false)
+  const sequenceTimers = useRef<number[]>([])
+
+  const clearSequence = () => {
+    sequenceTimers.current.forEach((id) => window.clearTimeout(id))
+    sequenceTimers.current = []
+  }
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -237,19 +560,64 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
       window.removeEventListener('resize', onScroll)
       mediaQuery.removeEventListener('change', sync)
       if (frame) window.cancelAnimationFrame(frame)
+      clearSequence()
     }
   }, [onProgress])
 
-  // Doors open → invitation. No mid-scroll video.
-  const doorOpen = clamp((progress - 0.04) / 0.42)
-  const headingOpacity = 1 - clamp((progress - 0.02) / 0.18)
-  const visualOpacity = 1 - clamp((progress - 0.55) / 0.18)
-  const inside = reduced || progress >= 0.72
+  const doorOpen = clamp((progress - 0.02) / 0.28)
+  const headingOpacity = 1 - clamp((progress - 0.015) / 0.14)
+  // Keep wedding + dance fully visible even if user keeps scrolling
+  const stageOpacity =
+    phase === 'wedding' || phase === 'couple'
+      ? 1
+      : phase === 'slot'
+        ? Math.max(0.35, 1 - clamp((progress - 0.88) / 0.1))
+        : 1 - clamp((progress - 0.96) / 0.04)
+  // Keep the slot visible until the guest has a chance to tap it
+  const inside = progress >= 0.98 && phase === 'slot' && dateRevealed
+  const doorsWide = doorOpen > 0.75
+
+  // Reset only when user returns to the top
+  useEffect(() => {
+    if (progress >= 0.08) return
+    showStarted.current = false
+    clearSequence()
+    setPhase('doors')
+    setDateRevealed(false)
+  }, [progress])
+
+  // Start the show once doors are open — do NOT clear timers on scroll
+  useEffect(() => {
+    if (reduced) {
+      setPhase('slot')
+      return
+    }
+    if (!doorsWide || showStarted.current) return
+
+    showStarted.current = true
+    // Sequence: doors → wedding → dancing couple → slot
+    setPhase('wedding')
+    sequenceTimers.current.push(
+      window.setTimeout(() => setPhase('couple'), 3000),
+      window.setTimeout(() => setPhase('slot'), 3000 + 7500),
+    )
+  }, [doorsWide, reduced])
+
+  const cueText =
+    phase === 'doors'
+      ? 'Scroll gently — the doors will open'
+      : phase === 'wedding'
+        ? 'A little invitation to our biggest days'
+        : phase === 'couple'
+          ? 'Our first dance…'
+          : dateRevealed
+            ? 'Celebrations begin 27th January 2027'
+            : 'Tap the machine to reveal the date'
 
   return (
     <section
       ref={sectionRef}
-      className={`entrance entrance-direct ${reduced ? 'reduced' : ''}`}
+      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} phase-${phase}`}
       aria-label="Your invitation opens as you scroll"
     >
       <div className="entrance-sticky">
@@ -258,7 +626,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           inert={inside ? undefined : true}
           style={{ opacity: inside ? 1 : 0 }}
         >
-          <span className="tiny-flower">✧</span>
+          <img src={media.logo} alt="" className="inside-logo anim-logo" />
           <p className="eyebrow">With love, from us to you</p>
           <h2>
             A new chapter,
@@ -276,17 +644,21 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
         </div>
 
         <div
-          className="entrance-visual"
-          style={{
-            opacity: inside ? 0 : visualOpacity,
-            // @ts-expect-error CSS custom property
-            '--entrance-scale': inside ? 1 : 1 + doorOpen * 0.55,
-          }}
+          className="entrance-visual brand-entrance-visual"
+          style={{ opacity: inside ? 0 : stageOpacity }}
         >
-          <VillaDoors openAmount={reduced ? 1 : doorOpen} />
+          <BrandStage
+            openAmount={reduced ? 1 : doorOpen}
+            phase={reduced ? 'slot' : phase}
+            onSlotReveal={onSlotReveal}
+          />
         </div>
 
-        <div className="entrance-heading" style={{ opacity: headingOpacity }}>
+        <div
+          className="entrance-heading"
+          style={{ opacity: phase === 'doors' ? headingOpacity : 0 }}
+        >
+          <img src={media.logo} alt="" className="hero-logo anim-logo" />
           <p className="eyebrow">Together with our families</p>
           <h1>
             {couple.partnerOne} <em>&</em> {couple.partnerTwo}
@@ -295,9 +667,9 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           <p className="hero-note">A little invitation to our biggest days.</p>
         </div>
 
-        {!inside && progress < 0.45 ? (
+        {!inside ? (
           <p className="opening-cue">
-            Scroll gently — the doors will open
+            {cueText}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M6 9l6 6 6-6"
