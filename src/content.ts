@@ -6,9 +6,9 @@ export const couple = {
 }
 
 export const celebration = {
-  dateRange: '27th – 30th January 2027',
-  startDate: '2027-01-27T10:00:00',
-  beginLabel: 'Our celebrations begin 27th January 2027',
+  dateRange: '28th – 30th January 2027',
+  startDate: '2027-01-28T12:00:00',
+  beginLabel: 'Our celebrations begin 28th January 2027',
   city: 'Vadodara',
 }
 
@@ -35,7 +35,7 @@ export const venues = {
     name: 'Banyan Paradise Resort',
     address: 'Nr. Dumad Rd, Vemali, Vadodara',
     map: maps.otherEvents,
-    role: 'Mehndi · Mandap Muhrat · Haldi · Garba · Reception',
+    role: 'Haldi · Phere · Bollywood Night · Reception',
     photos: [
       '/venue/banyan-1.jpg',
       '/venue/banyan-2.jpg',
@@ -49,26 +49,29 @@ export const media = {
   music: '/media/wedding-music.mp3?v=pixabay-wedding-165605',
   musicTitle: 'Wedding',
   musicArtist: 'The_Mountain',
-  doors: '/brand/doors.jpg',
+  doors: '/brand/doors.jpg?v=light-cream',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg',
-  slot: '/brand/save-date-slot.jpg',
+  slot: '/brand/save-date-slot.jpg?v=cover-handle',
   logo: '/brand/logo-hm.jpg',
+  nagada: '/brand/nagada.webp?v=alpha4',
+  peacock: '/brand/peacock.webp?v=alpha4',
+  elephant: '/brand/elephant.webp?v=visible1',
+  flowers: '/brand/flowers.webp?v=visible1',
 }
 
-/** Symbols that scroll past while reels juggle */
+/** Casino-style reel faces (wedding twist) while spinning */
 export const slotSymbols = [
+  '7',
+  'BAR',
+  '★',
   '❀',
+  '♡',
   '✦',
+  '💍',
   '27',
   'JAN',
   '2027',
-  '♡',
-  '14',
-  'FEB',
-  '2026',
-  '08',
-  'MAR',
 ] as const
 
 export const slotWin = ['27', 'JAN', '2027'] as const
@@ -93,60 +96,60 @@ export const story = [
 
 export const events = [
   {
-    id: 'mehndi',
+    id: 'saffron',
     number: '01',
-    label: 'A TOUCH OF HENNA',
-    title: 'Mehndi',
+    label: 'SAFFRON STORIES',
+    title: 'Saffron stories',
     description:
-      'Hands painted in henna, hearts full of joy — an evening of colour and celebration.',
-    date: '27th January 2027',
-    time: 'Time to be announced',
+      'Haldi carnival colours, laughter, and golden moments under the sun.',
+    date: 'Thursday, 28th January 2027',
+    time: '12:00 pm onwards',
     map: maps.otherEvents,
-    venueLabel: 'Banyan Paradise Resort',
-    tone: 'mehndi',
-    art: '/event-sangeet.png',
-  },
-  {
-    id: 'haldi-garba',
-    number: '02',
-    label: 'GOLDEN JOY & GARBA',
-    title: 'Mandap Muhrat, Haldi Carnival & Garba',
-    description:
-      'Turmeric, music, and dancing under the lights — a carnival of love before the big day.',
-    date: '28th January 2027',
-    time: 'Time to be announced',
-    map: maps.otherEvents,
-    venueLabel: 'Banyan Paradise Resort',
+    venueLabel: 'Banyan Paradise Resort, Vadodara',
     tone: 'haldi',
-    art: '/event-haldi.png',
+    art: '/events/saffron-stories.jpg',
   },
   {
-    id: 'wedding',
-    number: '03',
-    label: 'OUR FOREVER BEGINS',
-    title: 'Wedding',
+    id: 'phere',
+    number: '02',
+    label: 'PHERE & FOREVER',
+    title: 'The Phere & Forever',
     description:
-      'Join us as we begin our forever, surrounded by your love and blessings.',
-    date: '29th January 2027',
-    time: 'Time to be announced',
-    map: maps.wedding,
-    venueLabel: 'Shivaay',
-    tone: 'wedding',
-    art: '/event-wedding.png',
-  },
-  {
-    id: 'reception',
-    number: '04',
-    label: 'AN EVENING TOGETHER',
-    title: 'Reception',
-    description:
-      'Dinner, dancing, and celebrating with all our favourite people.',
-    date: '30th January 2027',
-    time: 'Time to be announced',
+      'Sacred vows, soft petals, and the beginning of forever together.',
+    date: 'Friday, 29th January 2027',
+    time: '6:30 PM onwards',
     map: maps.otherEvents,
-    venueLabel: 'Banyan Paradise Resort',
+    venueLabel: 'Banyan Paradise Resort, Vadodara',
+    tone: 'wedding',
+    art: '/events/phere-forever.jpg',
+  },
+  {
+    id: 'bollywood',
+    number: '03',
+    label: 'BOLLYWOOD BLING',
+    title: 'Bollywood Bling',
+    description:
+      'Lights, music, and a night of pure Bollywood glamour with us.',
+    date: 'Friday, 29th January 2027',
+    time: '6:30 P.M. onwards',
+    map: maps.otherEvents,
+    venueLabel: 'Banyan Paradise Resort, Vadodara',
+    tone: 'sangeet',
+    art: '/events/bollywood-bling.jpg',
+  },
+  {
+    id: 'starry',
+    number: '04',
+    label: 'STARRY NIGHT',
+    title: 'Starry Night',
+    description:
+      'An evening under the stars — dinner, dancing, and celebration.',
+    date: 'Saturday, 30th January 2027',
+    time: '7:30 p.m. onwards',
+    map: maps.otherEvents,
+    venueLabel: 'Banyan Paradise Resort, Vadodara',
     tone: 'reception',
-    art: '/event-sangeet.png',
+    art: '/events/starry-night.jpg',
   },
 ] as const
 

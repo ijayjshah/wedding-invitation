@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent, PointerEvent as ReactPointerEvent } from 'react'
 import {
   celebration,
   couple,
@@ -15,6 +15,119 @@ import {
 
 const clamp = (value: number, min = 0, max = 1) =>
   Math.max(min, Math.min(max, value))
+
+function useInView<T extends HTMLElement>(margin = '0px 0px -12% 0px') {
+  const ref = useRef<T | null>(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: margin, threshold: 0.18 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [margin])
+
+  return { ref, visible }
+}
+
+function EventInviteFx({ tone }: { tone: (typeof events)[number]['tone'] }) {
+  if (tone === 'haldi') {
+    return (
+      <div className="invite-fx invite-fx-haldi" aria-hidden="true">
+        <span className="fx-sun" />
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className={`fx-petal fx-petal-${i + 1}`} />
+        ))}
+      </div>
+    )
+  }
+  if (tone === 'wedding') {
+    return (
+      <div className="invite-fx invite-fx-wedding" aria-hidden="true">
+        <span className="fx-veil" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <span key={i} className={`fx-rose fx-rose-${i + 1}`} />
+        ))}
+        <span className="fx-mandap-glow" />
+      </div>
+    )
+  }
+  if (tone === 'sangeet') {
+    return (
+      <div className="invite-fx invite-fx-sangeet" aria-hidden="true">
+        <span className="fx-curtain fx-curtain-l" />
+        <span className="fx-curtain fx-curtain-r" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className={`fx-bling fx-bling-${i + 1}`} />
+        ))}
+      </div>
+    )
+  }
+  return (
+    <div className="invite-fx invite-fx-reception" aria-hidden="true">
+      {Array.from({ length: 14 }, (_, i) => (
+        <span key={i} className={`fx-star fx-star-${i + 1}`} />
+      ))}
+      <span className="fx-moon-glow" />
+    </div>
+  )
+}
+
+function EventInviteCard({
+  event,
+  index,
+}: {
+  event: (typeof events)[number]
+  index: number
+}) {
+  const { ref, visible } = useInView<HTMLElement>()
+
+  return (
+    <article
+      ref={ref}
+      className={`event-invite event-invite-${event.tone} ${visible ? 'is-inview' : ''}`}
+      style={{ '--invite-i': index } as CSSProperties}
+    >
+      <div className="event-invite-frame">
+        <img
+          className="event-invite-art"
+          src={event.art}
+          alt={`${event.title} — ${event.date}`}
+          loading="lazy"
+        />
+        <EventInviteFx tone={event.tone} />
+        <span className="event-invite-shine" aria-hidden="true" />
+      </div>
+      <div className="event-invite-meta">
+        <p className="event-kicker">
+          {event.number} · {event.label}
+        </p>
+        <h3>{event.title}</h3>
+        <p className="event-description">{event.description}</p>
+        <p className="event-date">{event.date}</p>
+        <p className="event-time">{event.time}</p>
+        <p className="event-venue">{event.venueLabel}</p>
+        <a
+          className="text-link"
+          href={event.map}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Get directions →
+        </a>
+      </div>
+    </article>
+  )
+}
 
 function useCountdown(targetIso: string) {
   const target = useMemo(() => new Date(targetIso).getTime(), [targetIso])
@@ -190,31 +303,33 @@ function PeacockFeathers({ openAmount }: { openAmount: number }) {
 
 type ShowPhase = 'doors' | 'wedding' | 'couple' | 'slot'
 
-function SceneFx({ tone = 'wedding' }: { tone?: 'wedding' | 'couple' }) {
+/** Motion-graphic style life over still art (Pinterest invite feel) */
+function InviteLife({ tone = 'wedding' }: { tone?: 'wedding' | 'couple' }) {
   return (
-    <div className={`scene-fx scene-fx-${tone}`} aria-hidden="true">
-      <span className="scene-shimmer" />
-      <span className="scene-spark scene-spark-1" />
-      <span className="scene-spark scene-spark-2" />
-      <span className="scene-spark scene-spark-3" />
-      <span className="scene-spark scene-spark-4" />
-      <span className="scene-spark scene-spark-5" />
-      <span className="scene-dust scene-dust-1" />
-      <span className="scene-dust scene-dust-2" />
-      <span className="scene-dust scene-dust-3" />
-      <span className="scene-dust scene-dust-4" />
-    </div>
-  )
-}
-
-function PeacockTailMotion() {
-  return (
-    <div className="peacock-tail" aria-hidden="true">
-      {Array.from({ length: 7 }, (_, i) => (
-        <span key={i} className={`peacock-plume peacock-plume-${i + 1}`}>
-          <PeacockFeatherMark id={`tail${i}`} className="peacock-plume-svg" />
-        </span>
+    <div className={`invite-life invite-life-${tone}`} aria-hidden="true">
+      <span className="life-bloom" />
+      <span className="life-shimmer" />
+      <span className="life-drape life-drape-l" />
+      <span className="life-drape life-drape-r" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <span key={`p${i}`} className={`life-petal life-petal-${i + 1}`} />
       ))}
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={`s${i}`} className={`life-spark life-spark-${i + 1}`} />
+      ))}
+      {tone === 'wedding' ? (
+        <>
+          <span className="life-bird life-bird-1" />
+          <span className="life-bird life-bird-2" />
+          <span className="life-bird life-bird-3" />
+        </>
+      ) : (
+        <>
+          <span className="life-orb life-orb-1" />
+          <span className="life-orb life-orb-2" />
+          <span className="life-orb life-orb-3" />
+        </>
+      )}
     </div>
   )
 }
@@ -227,9 +342,11 @@ function WeddingCard() {
         alt="Harshil and Megha wedding invitation"
         className="wedding-card-img"
       />
-      <PeacockTailMotion />
-      <SceneFx tone="wedding" />
-      <p className="wedding-card-caption">Our forever begins</p>
+      <InviteLife tone="wedding" />
+      <div className="invite-caption">
+        <p className="invite-caption-eyebrow">With love</p>
+        <p className="invite-caption-title">Our forever begins</p>
+      </div>
     </div>
   )
 }
@@ -242,8 +359,11 @@ function DanceCouple() {
         alt="Harshil and Megha"
         className="dance-couple-img"
       />
-      <SceneFx tone="couple" />
-      <p className="dance-couple-caption">May I have this dance?</p>
+      <InviteLife tone="couple" />
+      <div className="invite-caption">
+        <p className="invite-caption-eyebrow">Harshil & Megha</p>
+        <p className="invite-caption-title">May I have this dance?</p>
+      </div>
     </div>
   )
 }
@@ -257,6 +377,69 @@ function shuffleSymbols(count: number, final: string) {
   return out
 }
 
+/** Tiny casino clicks / win chime — no external audio files */
+function playCasinoTone(
+  kind: 'pull' | 'tick' | 'stop' | 'win',
+  audioCtx?: AudioContext | null,
+) {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const ctx = audioCtx ?? new Ctx()
+    if (ctx.state === 'suspended') void ctx.resume()
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+
+    if (kind === 'pull') {
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(180, now)
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.18)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22)
+      osc.start(now)
+      osc.stop(now + 0.24)
+    } else if (kind === 'tick') {
+      osc.type = 'square'
+      osc.frequency.value = 420 + Math.random() * 80
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.005)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04)
+      osc.start(now)
+      osc.stop(now + 0.05)
+    } else if (kind === 'stop') {
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(520, now)
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.12)
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.1, now + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
+      osc.start(now)
+      osc.stop(now + 0.18)
+    } else {
+      ;[523.25, 659.25, 783.99].forEach((freq, i) => {
+        const o = ctx.createOscillator()
+        const g = ctx.createGain()
+        o.type = 'sine'
+        o.frequency.value = freq
+        o.connect(g)
+        g.connect(ctx.destination)
+        const t = now + i * 0.12
+        g.gain.setValueAtTime(0.0001, t)
+        g.gain.exponentialRampToValueAtTime(0.11, t + 0.02)
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
+        o.start(t)
+        o.stop(t + 0.4)
+      })
+    }
+    return ctx
+  } catch {
+    return null
+  }
+}
+
 function DateSlotMachine({
   onRevealChange,
 }: {
@@ -265,6 +448,7 @@ function DateSlotMachine({
   const [spinning, setSpinning] = useState(false)
   const [won, setWon] = useState(false)
   const [active, setActive] = useState(false)
+  const [leverPulled, setLeverPulled] = useState(false)
   const [landed, setLanded] = useState([false, false, false])
   const [strips, setStrips] = useState<string[][]>([[], [], []])
   const [offsets, setOffsets] = useState([0, 0, 0])
@@ -274,6 +458,8 @@ function DateSlotMachine({
   const timers = useRef<number[]>([])
   const raf = useRef(0)
   const revealed = useRef(false)
+  const audioRef = useRef<AudioContext | null>(null)
+  const lastTick = useRef(0)
 
   const measure = () => {
     const h = reelRefs.current[0]?.clientHeight ?? 0
@@ -287,6 +473,7 @@ function DateSlotMachine({
       window.removeEventListener('resize', onResize)
       timers.current.forEach((id) => window.clearTimeout(id))
       cancelAnimationFrame(raf.current)
+      void audioRef.current?.close()
     }
   }, [])
 
@@ -301,11 +488,18 @@ function DateSlotMachine({
   }, [won, onRevealChange])
 
   const spin = () => {
-    // Date stays hidden until the first tap; after reveal, stay on the date
     if (spinning || revealed.current) return
 
+    timers.current.forEach((id) => window.clearTimeout(id))
+    timers.current = []
+    cancelAnimationFrame(raf.current)
+
+    audioRef.current = playCasinoTone('pull', audioRef.current) ?? audioRef.current
+    setLeverPulled(true)
+    timers.current.push(window.setTimeout(() => setLeverPulled(false), 650))
+
     const nextStrips = slotWin.map((final) =>
-      shuffleSymbols(40 + Math.floor(Math.random() * 8), final),
+      shuffleSymbols(48 + Math.floor(Math.random() * 10), final),
     )
 
     setLanded([false, false, false])
@@ -315,20 +509,23 @@ function DateSlotMachine({
     setSpinning(true)
     setActive(true)
 
-    timers.current.forEach((id) => window.clearTimeout(id))
-    timers.current = []
-    cancelAnimationFrame(raf.current)
-
     const kick = window.setTimeout(() => {
       measure()
       const targets = nextStrips.map((s) => s.length - 1)
-      const durations = [2500, 3400, 4300]
+      // Casino timing: long spin, then each reel locks with a thud
+      const durations = [2800, 3900, 5100]
       const begun = performance.now()
       const done = [false, false, false]
+      lastTick.current = 0
+
+      // Fast cruise, then ease + tiny overshoot settle
       const spinProgress = (t: number) => {
-        if (t < 0.62) return (t / 0.62) * 0.78
-        const u = (t - 0.62) / 0.38
-        return 0.78 + 0.22 * (1 - (1 - u) ** 3)
+        if (t < 0.7) return (t / 0.7) * 0.86
+        const u = (t - 0.7) / 0.3
+        const ease = 1 - (1 - u) ** 4
+        // slight bounce past the mark then settle
+        const bounce = Math.sin(u * Math.PI) * 0.018 * (1 - u)
+        return Math.min(1, 0.86 + 0.14 * ease + bounce)
       }
 
       const tick = (now: number) => {
@@ -342,6 +539,7 @@ function DateSlotMachine({
           } else if (!done[i]) {
             done[i] = true
             next[i] = targets[i]
+            playCasinoTone('stop', audioRef.current)
             setLanded((prev) => {
               const copy = [...prev]
               copy[i] = true
@@ -351,6 +549,13 @@ function DateSlotMachine({
             next[i] = targets[i]
           }
         }
+
+        // Rapid tick while any reel still spinning hard
+        if (!allDone && now - lastTick.current > 55) {
+          lastTick.current = now
+          if (!done.every(Boolean)) playCasinoTone('tick', audioRef.current)
+        }
+
         setOffsets(next)
         if (!allDone) {
           raf.current = requestAnimationFrame(tick)
@@ -358,16 +563,17 @@ function DateSlotMachine({
           revealed.current = true
           setSpinning(false)
           setWon(true)
+          playCasinoTone('win', audioRef.current)
         }
       }
       raf.current = requestAnimationFrame(tick)
-    }, 60)
+    }, 280)
     timers.current.push(kick)
   }
 
   return (
     <div
-      className={`date-slot ${spinning ? 'is-spinning' : ''} ${won ? 'is-won' : ''} ${active ? 'is-active' : 'is-idle'}`}
+      className={`date-slot ${spinning ? 'is-spinning' : ''} ${won ? 'is-won' : ''} ${active ? 'is-active' : 'is-idle'} ${leverPulled ? 'lever-pulled' : ''}`}
     >
       <button
         type="button"
@@ -377,7 +583,7 @@ function DateSlotMachine({
         aria-label={
           won
             ? 'Wedding date revealed: 27 January 2027'
-            : 'Tap to reveal our wedding date'
+            : 'Pull to reveal our wedding date'
         }
       >
         <div className="date-slot-frame" ref={frameRef}>
@@ -387,9 +593,17 @@ function DateSlotMachine({
             className="date-slot-art"
             draggable={false}
           />
-          {/* Reels only mount once the guest taps — art flowers stay until then */}
+
+          {/* Animated lever overlaid exactly on the painted handle */}
+          <span className="date-slot-arm" aria-hidden="true">
+            <span className="date-slot-arm-mount" />
+            <span className="date-slot-arm-shaft" />
+            <span className="date-slot-arm-knob" />
+          </span>
+
           {active ? (
             <div className="date-slot-window" aria-live="polite">
+              <span className="date-slot-glass" aria-hidden="true" />
               {strips.map((strip, index) => (
                 <div
                   key={index}
@@ -398,36 +612,101 @@ function DateSlotMachine({
                   }}
                   className={`date-slot-reel reel-${index + 1} ${spinning && !landed[index] ? 'spinning' : ''} ${landed[index] ? 'landed' : ''}`}
                 >
-                  <div
-                    className="date-slot-strip"
-                    style={{
-                      transform:
-                        cellH > 0
-                          ? `translate3d(0, ${-offsets[index] * cellH}px, 0)`
-                          : undefined,
-                    }}
-                  >
-                    {strip.map((symbol, i) => (
-                      <span
-                        key={`${index}-${i}`}
-                        className="date-slot-cell"
-                        style={cellH > 0 ? { height: cellH } : undefined}
-                      >
-                        {symbol}
-                      </span>
-                    ))}
-                  </div>
+                  {landed[index] ? (
+                    <span className="date-slot-cell date-slot-final">
+                      {strip[strip.length - 1] ?? slotWin[index]}
+                    </span>
+                  ) : (
+                    <div
+                      className="date-slot-strip"
+                      style={{
+                        transform:
+                          cellH > 0
+                            ? `translate3d(0, ${-offsets[index] * cellH}px, 0)`
+                            : undefined,
+                      }}
+                    >
+                      {strip.map((symbol, i) => (
+                        <span
+                          key={`${index}-${i}`}
+                          className="date-slot-cell"
+                          style={cellH > 0 ? { height: cellH } : undefined}
+                        >
+                          {symbol}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           ) : null}
-          {!won ? <span className="date-slot-pulse" aria-hidden="true" /> : null}
+
+          {!won ? (
+            <span className="date-slot-pulse" aria-hidden="true" />
+          ) : (
+            <span className="date-slot-jackpot" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, i) => (
+                <i key={i} className={`jackpot-spark jackpot-spark-${i + 1}`} />
+              ))}
+            </span>
+          )}
         </div>
       </button>
+      {!active && !won ? (
+        <p className="date-slot-hint">Pull the lever · tap to play</p>
+      ) : null}
       {won ? (
-        <p className="date-slot-win" role="status">
-          <strong>27</strong> · <strong>JAN</strong> · <strong>2027</strong>
+        <p className="sr-only" role="status">
+          Wedding date revealed: 27 January 2027
         </p>
+      ) : null}
+    </div>
+  )
+}
+
+function MotifGif({
+  src,
+  className,
+  imgClassName,
+}: {
+  src: string
+  className: string
+  imgClassName: string
+}) {
+  return (
+    <span className={`motif ${className}`} aria-hidden="true">
+      <img src={src} alt="" className={imgClassName} draggable={false} />
+    </span>
+  )
+}
+
+function CeremonyMotifs({
+  openAmount,
+  phase,
+}: {
+  openAmount: number
+  phase: ShowPhase
+}) {
+  const onFirstPage = phase === 'doors'
+  return (
+    <div
+      className="ceremony-motifs"
+      aria-hidden="true"
+      style={{ opacity: 0.85 + openAmount * 0.15 }}
+    >
+      <MotifGif src={media.elephant} className="motif-elephant motif-elephant-l" imgClassName="motif-gif" />
+      <MotifGif src={media.elephant} className="motif-elephant motif-elephant-r" imgClassName="motif-gif" />
+      <MotifGif src={media.nagada} className="motif-nagada motif-nagada-l" imgClassName="motif-gif" />
+      <MotifGif src={media.nagada} className="motif-nagada motif-nagada-r" imgClassName="motif-gif" />
+      <MotifGif src={media.flowers} className="motif-flowers motif-flowers-l" imgClassName="motif-gif" />
+      <MotifGif src={media.flowers} className="motif-flowers motif-flowers-r" imgClassName="motif-gif" />
+      {onFirstPage ? (
+        <MotifGif
+          src={media.peacock}
+          className="motif-peacock motif-peacock-main"
+          imgClassName="motif-gif"
+        />
       ) : null}
     </div>
   )
@@ -445,9 +724,31 @@ function BrandStage({
   const swing = openAmount * 88
   const slide = openAmount * 8
   const doorsGone = phase !== 'doors'
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = stageRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2
+    setTilt({ x, y })
+  }
 
   return (
-    <div className={`brand-stage phase-${phase}`}>
+    <div className="brand-stage-wrap">
+    <div
+      ref={stageRef}
+      className={`brand-stage phase-${phase}`}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      style={
+        {
+          '--tilt-x': tilt.x.toFixed(3),
+          '--tilt-y': tilt.y.toFixed(3),
+        } as CSSProperties
+      }
+    >
       <div
         className="brand-reveal"
         style={{
@@ -508,6 +809,8 @@ function BrandStage({
 
       <FloatingPetals />
       <PeacockFeathers openAmount={openAmount} />
+    </div>
+    <CeremonyMotifs openAmount={openAmount} phase={phase} />
     </div>
   )
 }
@@ -611,7 +914,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
         : phase === 'couple'
           ? 'Our first dance…'
           : dateRevealed
-            ? 'Celebrations begin 27th January 2027'
+            ? celebration.beginLabel
             : 'Tap the machine to reveal the date'
 
   return (
@@ -658,7 +961,6 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           className="entrance-heading"
           style={{ opacity: phase === 'doors' ? headingOpacity : 0 }}
         >
-          <img src={media.logo} alt="" className="hero-logo anim-logo" />
           <p className="eyebrow">Together with our families</p>
           <h1>
             {couple.partnerOne} <em>&</em> {couple.partnerTwo}
@@ -905,47 +1207,17 @@ export default function App() {
 
         <section
           id="celebrations"
-          className="section"
+          className="section celebrations-section"
           aria-label="Celebrations"
         >
           <p className="eyebrow">A celebration of love</p>
-          <h2>Four days. A lifetime of memories.</h2>
+          <h2>Three days. A lifetime of memories.</h2>
           <p className="section-intro">
-            A little laughter, a little dancing, and all of our favourite people.
+            Scroll through each invite — every celebration has its own night to remember.
           </p>
-          <div className="events">
-            {events.map((event) => (
-              <article className={`event ${event.tone}`} key={event.id}>
-                <img
-                  className="event-art"
-                  src={event.art}
-                  alt=""
-                  loading="lazy"
-                />
-                <div className="event-scrim" />
-                <div className="event-emblem" aria-hidden="true">
-                  {event.number}
-                </div>
-                <p className="event-kicker">
-                  {event.number} · {event.label}
-                </p>
-                <h3>{event.title}</h3>
-                <p className="event-description">{event.description}</p>
-                <div className="event-details">
-                  <p className="event-date">{event.date}</p>
-                  <p className="event-time">Time: {event.time}</p>
-                  <p className="event-venue">{event.venueLabel}</p>
-                  <a
-                    className="event-venue"
-                    href={event.map}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ display: 'inline-block', marginTop: 8 }}
-                  >
-                    Get directions →
-                  </a>
-                </div>
-              </article>
+          <div className="event-invite-list">
+            {events.map((event, index) => (
+              <EventInviteCard key={event.id} event={event} index={index} />
             ))}
           </div>
         </section>

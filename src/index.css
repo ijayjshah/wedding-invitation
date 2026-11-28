@@ -1,15 +1,15 @@
 @import './theme-ref.css';
 
-/* Pastel pink overrides on top of the reference layout */
+/* Light cream theme — matched to door invitation art */
 :root {
-  --cream: #fdf2f5;
-  --ink: #4a3040;
-  --sage: #c48a9a;
-  --gold: #d4a0b0;
-  --line: #ead5dc;
-  --rose: #d48a9c;
-  --rose-deep: #c46d84;
-  --rose-ink: #8f4f62;
+  --cream: #f7f1e8;
+  --ink: #5a4638;
+  --sage: #a89070;
+  --gold: #c4a35a;
+  --line: #e5d9c8;
+  --rose: #d4a0a8;
+  --rose-deep: #c48a9a;
+  --rose-ink: #8a6558;
 }
 
 body {
@@ -18,51 +18,669 @@ body {
 }
 
 .nav-rsvp {
-  border-color: var(--rose);
+  border-color: var(--gold);
 }
 
 .button {
-  background: var(--rose-deep);
-  border-color: var(--rose-deep);
+  background: #b8925a;
+  border-color: #b8925a;
 }
 
 .button:hover {
-  background: #a8556d;
+  background: #a07c48;
 }
 
 .music-toggle {
   color: var(--rose-ink);
   border-color: var(--line);
-  background: #fdf2f5e8;
+  background: #f7f1e8e8;
 }
 
-/* Four-event grid for our schedule */
-.events {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Our Story — cream / gold theme (override pink from theme-ref) */
+.story-section {
+  text-align: center;
+  background: linear-gradient(180deg, #f7f1e8 0%, #f3ebe0 100%) !important;
+  padding: 90px 8%;
 }
 
-.event.mehndi {
-  background: linear-gradient(145deg, #fff4f7, #f5c9d6);
-  border-color: #e5b0c0;
+.story-section .eyebrow {
+  color: #a89070;
 }
 
-.event.reception {
-  background: linear-gradient(145deg, #fff8fb, #e9c2d0);
-  border-color: #e0b0c0;
+.story-section h2 {
+  color: #5a4638;
 }
 
-.event.mehndi .event-scrim,
-.event.reception .event-scrim {
+.story-section h2 i,
+.story-section h2 em {
+  color: #b8925a;
+}
+
+.story-timeline {
+  width: min(750px, 100%);
+  margin: 50px auto 30px;
+}
+
+.story-moment {
+  text-align: left;
+  grid-template-columns: 1fr 50px 1fr;
+  align-items: center;
+  gap: 25px;
+  display: grid;
+  position: relative;
+}
+
+.story-marker {
+  color: #c4a35a !important;
+  justify-content: center;
+  height: 100%;
+  display: flex;
+  position: relative;
+}
+
+.story-marker:before,
+.story-marker::before {
+  content: "";
+  background: #e5d9c8 !important;
+  width: 1px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.story-marker svg {
+  box-sizing: content-box;
+  background: #f3ebe0;
+  color: #c4a35a;
+  padding: 8px 0;
+  position: relative;
+  top: 44%;
+  filter: drop-shadow(0 2px 6px #c4a35a33);
+}
+
+.story-marker span {
+  background: #c4a35a !important;
+  box-shadow: 0 0 0 6px #f0e6d4 !important;
+}
+
+.story-date {
+  letter-spacing: 0.1em;
+  color: #b8925a !important;
+  font-size: 13px;
+}
+
+.story-copy h3 {
+  margin: 12px 0;
+  font-size: 32px;
+  line-height: 1.1;
+  color: #5a4638;
+}
+
+.story-copy > p:last-child {
+  font: 20px/1.45 var(--serif);
+  color: #8a6558 !important;
+}
+
+.story-end {
+  color: #c4a35a !important;
+}
+
+.countdown.section,
+.countdown {
+  background: #f3ebe0 !important;
+  color: #5a4638;
+}
+
+.countdown .eyebrow {
+  color: #a89070;
+}
+
+.countdown-grid strong {
+  color: #b8925a !important;
+  font-family: var(--serif);
+}
+
+.countdown > p:last-child {
+  color: #8a6558;
+}
+
+/* Celebration invites — each card has its own rich entrance + atmosphere */
+.celebrations-section {
+  background: linear-gradient(180deg, #f7f1e8 0%, #efe4d4 55%, #f3ebe0 100%);
+  overflow: clip;
+}
+
+.event-invite-list {
+  display: grid;
+  gap: clamp(48px, 8vw, 96px);
+  max-width: 760px;
+  margin: 56px auto 0;
+}
+
+.event-invite {
+  --invite-i: 0;
+  display: grid;
+  gap: 20px;
+  opacity: 0;
+}
+
+.event-invite.is-inview {
+  opacity: 1;
+}
+
+.event-invite-frame {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  max-height: min(78vh, 840px);
+  margin: 0 auto;
+  width: min(100%, 430px);
+  background: #f3ebe0;
+}
+
+.event-invite-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.event-invite-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
   background: linear-gradient(
-    #fff5f8a0 0%,
-    #f8e8eeb5 20%,
-    #f8e8eef5 100%
+    115deg,
+    transparent 30%,
+    #ffffff28 48%,
+    transparent 62%
   );
+  opacity: 0;
 }
 
-@media (width <= 900px) {
-  .events {
-    grid-template-columns: 1fr;
+.event-invite.is-inview .event-invite-shine {
+  animation: invite-shine 2.4s ease 0.4s both;
+}
+
+.event-invite-meta {
+  text-align: center;
+  padding: 0 10px 10px;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.event-invite.is-inview .event-invite-meta {
+  animation: invite-meta-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.event-invite-meta h3 {
+  margin-bottom: 10px;
+  font-size: clamp(28px, 4vw, 42px);
+}
+
+.event-invite-meta .event-description {
+  max-width: 420px;
+  margin: 0 auto 14px;
+  color: #8a6558;
+  font: italic 20px/1.4 var(--serif);
+}
+
+.event-invite-meta .event-date,
+.event-invite-meta .event-time,
+.event-invite-meta .event-venue {
+  margin: 0 0 4px;
+}
+
+.event-invite-meta .text-link {
+  margin-top: 12px;
+}
+
+.invite-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.event-invite.is-inview .invite-fx {
+  opacity: 1;
+}
+
+/* ——— 01 Saffron / Haldi: warm sun + marigold drift ——— */
+.event-invite-haldi .event-invite-frame {
+  border: 8px solid #fff8e8;
+  box-shadow:
+    0 28px 60px #c4a35a40,
+    0 0 0 1px #e8d5a0,
+    inset 0 0 40px #ffd98a22;
+}
+
+.event-invite-haldi:not(.is-inview) {
+  transform: translateX(-48px) rotate(-2deg) scale(0.94);
+  filter: blur(8px) saturate(0.7);
+}
+
+.event-invite-haldi.is-inview {
+  animation: invite-enter-haldi 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.event-invite-haldi.is-inview .event-invite-art {
+  animation: invite-ken-warm 12s ease-in-out infinite alternate;
+}
+
+.event-invite-haldi .event-kicker,
+.event-invite-haldi .text-link {
+  color: #a67c3d;
+  border-bottom-color: #c4a35a;
+}
+
+.event-invite-haldi h3 {
+  color: #7a5530;
+}
+
+.fx-sun {
+  position: absolute;
+  top: -8%;
+  right: -10%;
+  width: 55%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(#ffe9a8aa, transparent 70%);
+  animation: fx-sun-pulse 4s ease-in-out infinite;
+}
+
+.fx-petal {
+  position: absolute;
+  top: -6%;
+  width: 10px;
+  height: 14px;
+  border-radius: 60% 40% 55% 45%;
+  background: linear-gradient(145deg, #ffd36a, #e8a020);
+  opacity: 0.75;
+  animation: fx-fall linear infinite;
+}
+
+.fx-petal-1 { left: 8%; animation-duration: 7s; }
+.fx-petal-2 { left: 22%; width: 8px; height: 11px; animation-duration: 8.5s; animation-delay: 0.8s; }
+.fx-petal-3 { left: 36%; animation-duration: 6.8s; animation-delay: 0.3s; background: linear-gradient(145deg, #fff0b0, #f0b84a); }
+.fx-petal-4 { left: 48%; animation-duration: 9s; animation-delay: 1.4s; }
+.fx-petal-5 { left: 60%; width: 7px; height: 10px; animation-duration: 7.4s; animation-delay: 0.6s; }
+.fx-petal-6 { left: 72%; animation-duration: 8.2s; animation-delay: 1.1s; }
+.fx-petal-7 { left: 84%; animation-duration: 9.5s; animation-delay: 0.2s; }
+.fx-petal-8 { left: 28%; animation-duration: 7.8s; animation-delay: 2s; }
+.fx-petal-9 { left: 55%; width: 9px; height: 12px; animation-duration: 8.8s; animation-delay: 1.7s; }
+
+/* ——— 02 Phere: soft rose veil + petals ——— */
+.event-invite-wedding .event-invite-frame {
+  border: 8px solid #fff5f8;
+  border-radius: 32px 32px 24px 24px;
+  box-shadow:
+    0 28px 60px #c46d8435,
+    0 0 0 1px #f0c5d1,
+    inset 0 0 50px #ffe6f022;
+}
+
+.event-invite-wedding:not(.is-inview) {
+  transform: translateY(64px) scale(0.92);
+  filter: blur(10px);
+}
+
+.event-invite-wedding.is-inview {
+  animation: invite-enter-wedding 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.event-invite-wedding.is-inview .event-invite-art {
+  animation: invite-ken-soft 14s ease-in-out infinite alternate;
+}
+
+.event-invite-wedding .event-kicker,
+.event-invite-wedding .text-link {
+  color: #c46d84;
+  border-bottom-color: #e0b0c0;
+}
+
+.event-invite-wedding h3 {
+  color: #8a4558;
+  font-style: italic;
+}
+
+.fx-veil {
+  position: absolute;
+  inset: -5% -10%;
+  background: linear-gradient(180deg, #fff8fb55, transparent 40%, #ffe6f018 100%);
+  animation: fx-veil 6s ease-in-out infinite;
+}
+
+.fx-mandap-glow {
+  position: absolute;
+  right: 5%;
+  bottom: 18%;
+  width: 45%;
+  height: 35%;
+  border-radius: 50%;
+  background: radial-gradient(#ffe6a866, transparent 70%);
+  animation: fx-sun-pulse 5s ease-in-out infinite;
+}
+
+.fx-rose {
+  position: absolute;
+  top: -8%;
+  width: 9px;
+  height: 12px;
+  border-radius: 60% 40% 50% 50%;
+  background: linear-gradient(145deg, #ffd0dc, #d48a9c);
+  animation: fx-fall linear infinite;
+}
+
+.fx-rose-1 { left: 10%; animation-duration: 8s; }
+.fx-rose-2 { left: 25%; animation-duration: 9.2s; animation-delay: 0.5s; }
+.fx-rose-3 { left: 40%; width: 7px; height: 10px; animation-duration: 7.5s; animation-delay: 1.2s; }
+.fx-rose-4 { left: 55%; animation-duration: 10s; animation-delay: 0.2s; }
+.fx-rose-5 { left: 70%; animation-duration: 8.4s; animation-delay: 1.6s; }
+.fx-rose-6 { left: 82%; width: 6px; height: 9px; animation-duration: 9s; animation-delay: 0.9s; }
+.fx-rose-7 { left: 18%; animation-duration: 7.8s; animation-delay: 2.1s; }
+.fx-rose-8 { left: 62%; animation-duration: 8.8s; animation-delay: 1.4s; }
+
+/* ——— 03 Bollywood: curtains + glitter ——— */
+.event-invite-sangeet .event-invite-frame {
+  border: 7px solid #4a1020;
+  border-radius: 18px;
+  box-shadow:
+    0 28px 60px #5a102040,
+    0 0 0 2px #c4a35a,
+    0 0 40px #c46d8444;
+}
+
+.event-invite-sangeet:not(.is-inview) {
+  transform: scale(0.86) rotate(1.5deg);
+  filter: blur(8px) brightness(0.7);
+}
+
+.event-invite-sangeet.is-inview {
+  animation: invite-enter-sangeet 0.95s cubic-bezier(0.18, 1.1, 0.3, 1) both;
+}
+
+.event-invite-sangeet.is-inview .event-invite-art {
+  animation: invite-ken-glam 10s ease-in-out infinite alternate;
+}
+
+.event-invite-sangeet .event-kicker,
+.event-invite-sangeet .text-link {
+  color: #a03548;
+  border-bottom-color: #c4a35a;
+}
+
+.event-invite-sangeet h3 {
+  color: #6b1830;
+  letter-spacing: 0.02em;
+}
+
+.event-invite-sangeet .event-description {
+  color: #8a4050;
+}
+
+.fx-curtain {
+  position: absolute;
+  top: 0;
+  width: 18%;
+  height: 100%;
+  background: linear-gradient(90deg, #6b102288, transparent);
+  animation: fx-curtain 4.5s ease-in-out infinite;
+}
+
+.fx-curtain-l { left: 0; }
+.fx-curtain-r {
+  right: 0;
+  background: linear-gradient(270deg, #6b102288, transparent);
+  animation-delay: 0.6s;
+}
+
+.fx-bling {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(#fff8c8, #e0b84a 50%, transparent 70%);
+  box-shadow: 0 0 8px #ffd98a;
+  animation: fx-bling 2.2s ease-in-out infinite;
+}
+
+.fx-bling-1 { left: 15%; top: 12%; }
+.fx-bling-2 { left: 35%; top: 8%; animation-delay: 0.3s; }
+.fx-bling-3 { left: 55%; top: 14%; animation-delay: 0.6s; width: 4px; height: 4px; }
+.fx-bling-4 { left: 75%; top: 10%; animation-delay: 0.2s; }
+.fx-bling-5 { left: 22%; top: 28%; animation-delay: 0.8s; }
+.fx-bling-6 { left: 48%; top: 22%; animation-delay: 1s; width: 6px; height: 6px; }
+.fx-bling-7 { left: 68%; top: 30%; animation-delay: 0.4s; }
+.fx-bling-8 { left: 40%; top: 40%; animation-delay: 1.2s; }
+.fx-bling-9 { left: 80%; top: 38%; animation-delay: 0.7s; }
+.fx-bling-10 { left: 12%; top: 42%; animation-delay: 1.4s; width: 3px; height: 3px; }
+
+/* ——— 04 Starry Night: stars + night glow ——— */
+.event-invite-reception .event-invite-frame {
+  border: 8px solid #1a2440;
+  border-radius: 24px;
+  box-shadow:
+    0 28px 60px #0a102888,
+    0 0 0 1px #8aa0c8,
+    0 0 50px #4a6aa844;
+}
+
+.event-invite-reception:not(.is-inview) {
+  transform: translateY(40px) scale(1.04);
+  filter: blur(12px) brightness(0.5);
+}
+
+.event-invite-reception.is-inview {
+  animation: invite-enter-starry 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.event-invite-reception.is-inview .event-invite-art {
+  animation: invite-ken-night 16s ease-in-out infinite alternate;
+}
+
+.event-invite-reception .event-kicker,
+.event-invite-reception .text-link {
+  color: #5a6e9a;
+  border-bottom-color: #8aa0c8;
+}
+
+.event-invite-reception h3 {
+  color: #2a3558;
+}
+
+.event-invite-reception .event-description {
+  color: #5a6580;
+}
+
+.fx-moon-glow {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  width: 70%;
+  height: 30%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(#c8d8ff55, transparent 70%);
+  animation: fx-sun-pulse 5.5s ease-in-out infinite;
+}
+
+.fx-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #c8d8ff;
+  animation: fx-star 2.4s ease-in-out infinite;
+}
+
+.fx-star-1 { left: 12%; top: 8%; }
+.fx-star-2 { left: 28%; top: 5%; animation-delay: 0.4s; width: 2px; height: 2px; }
+.fx-star-3 { left: 45%; top: 10%; animation-delay: 0.8s; }
+.fx-star-4 { left: 62%; top: 6%; animation-delay: 0.2s; width: 4px; height: 4px; }
+.fx-star-5 { left: 78%; top: 12%; animation-delay: 1s; }
+.fx-star-6 { left: 18%; top: 18%; animation-delay: 0.6s; }
+.fx-star-7 { left: 52%; top: 16%; animation-delay: 1.2s; width: 2px; height: 2px; }
+.fx-star-8 { left: 88%; top: 20%; animation-delay: 0.3s; }
+.fx-star-9 { left: 35%; top: 22%; animation-delay: 0.9s; }
+.fx-star-10 { left: 70%; top: 24%; animation-delay: 1.4s; }
+.fx-star-11 { left: 8%; top: 28%; animation-delay: 0.5s; width: 2px; height: 2px; }
+.fx-star-12 { left: 42%; top: 3%; animation-delay: 1.1s; }
+.fx-star-13 { left: 95%; top: 9%; animation-delay: 0.7s; }
+.fx-star-14 { left: 58%; top: 28%; animation-delay: 1.3s; width: 3px; height: 3px; }
+
+@keyframes invite-enter-haldi {
+  from {
+    opacity: 0;
+    transform: translateX(-48px) rotate(-2deg) scale(0.94);
+    filter: blur(8px) saturate(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes invite-enter-wedding {
+  from {
+    opacity: 0;
+    transform: translateY(64px) scale(0.92);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes invite-enter-sangeet {
+  from {
+    opacity: 0;
+    transform: scale(0.86) rotate(1.5deg);
+    filter: blur(8px) brightness(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes invite-enter-starry {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(1.04);
+    filter: blur(12px) brightness(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes invite-meta-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes invite-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+}
+
+@keyframes invite-ken-warm {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.05) translate3d(-1%, -1%, 0); }
+}
+
+@keyframes invite-ken-soft {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(0, -1.5%, 0); }
+}
+
+@keyframes invite-ken-glam {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.06) translate3d(1%, 0, 0); }
+}
+
+@keyframes invite-ken-night {
+  from { transform: scale(1.01) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(0, -2%, 0); }
+}
+
+@keyframes fx-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(16px, 115%, 0) rotate(210deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fx-sun-pulse {
+  0%,
+  100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.08); }
+}
+
+@keyframes fx-veil {
+  0%,
+  100% { opacity: 0.5; transform: translateX(0); }
+  50% { opacity: 0.85; transform: translateX(2%); }
+}
+
+@keyframes fx-curtain {
+  0%,
+  100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
+}
+
+@keyframes fx-bling {
+  0%,
+  100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+
+@keyframes fx-star {
+  0%,
+  100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.4); }
+}
+
+@media (width <= 700px) {
+  .event-invite-frame {
+    width: min(100%, 360px);
+    border-width: 5px !important;
+    border-radius: 22px;
   }
 }
 
@@ -70,7 +688,7 @@ body {
 .venue-galleries {
   text-align: center;
   padding: 90px 6%;
-  background: #faf0f3;
+  background: #f3ebe0;
 }
 
 .venue-stack {
@@ -87,9 +705,9 @@ body {
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: 28px;
-  background: #fffafb;
+  background: #fffcf7;
   text-align: left;
-  box-shadow: 0 18px 40px #c46d8414;
+  box-shadow: 0 18px 40px #5a463814;
 }
 
 .venue-card:nth-child(even) {
@@ -247,22 +865,33 @@ body {
   display: grid;
   place-items: center;
   pointer-events: none;
+  overflow: visible;
+}
+
+.entrance.entrance-direct .entrance-sticky,
+.entrance.entrance-show .entrance-sticky {
+  overflow: visible;
+}
+
+.brand-stage-wrap {
+  position: relative;
+  width: min(420px, 88vw);
+  transform: scale(var(--entrance-scale, 1));
+  transform-origin: 50% 55%;
+  will-change: transform;
 }
 
 .brand-stage {
   position: relative;
-  width: min(420px, 88vw);
+  width: 100%;
   aspect-ratio: 9 / 16;
   border-radius: 28px;
   overflow: hidden;
-  border: 8px solid #fffafb;
+  border: 8px solid #fffcf7;
   box-shadow:
-    0 24px 60px #c46d8430,
-    0 0 0 1px #f0c5d180;
-  background: #fde3e6;
-  transform: scale(var(--entrance-scale, 1));
-  transform-origin: 50% 55%;
-  will-change: transform;
+    0 24px 60px #5a463825,
+    0 0 0 1px #e5d9c8;
+  background: #f3ebe0;
 }
 
 .brand-reveal {
@@ -342,7 +971,116 @@ body {
 }
 
 .doors-open .brand-door {
-  filter: drop-shadow(0 10px 18px #4a304033);
+  filter: drop-shadow(0 10px 18px #5a463833);
+}
+
+/* Ceremony motifs around the stage */
+.ceremony-motifs {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.motif {
+  position: absolute;
+  display: block;
+  filter: none;
+}
+
+.motif-gif {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+}
+
+.motif-peacock {
+  width: 138px;
+  height: 138px;
+  z-index: 2;
+}
+
+.motif-peacock .motif-gif {
+  mix-blend-mode: multiply;
+}
+
+.motif-peacock-main {
+  right: -30%;
+  bottom: 18%;
+}
+
+.motif-elephant {
+  width: 168px;
+  height: 168px;
+  z-index: 3;
+  filter: drop-shadow(0 4px 8px #5a463830);
+}
+
+.motif-elephant .motif-gif {
+  /* light beige elephant vanishes under multiply — keep normal */
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+
+.motif-elephant-l {
+  left: -18%;
+  bottom: 2%;
+}
+
+.motif-elephant-r {
+  right: -18%;
+  bottom: 4%;
+  transform: scaleX(-1);
+}
+
+.motif-nagada {
+  width: 140px;
+  height: 124px;
+  z-index: 4;
+}
+
+.motif-nagada .motif-gif {
+  mix-blend-mode: multiply;
+}
+
+.motif-nagada-l {
+  left: -30%;
+  top: auto;
+  bottom: 12%;
+}
+
+.motif-nagada-r {
+  right: -30%;
+  top: auto;
+  bottom: 14%;
+  transform: scaleX(-1);
+}
+
+.motif-flowers {
+  width: 120px;
+  height: 120px;
+  z-index: 1;
+  filter: drop-shadow(0 3px 6px #5a463822);
+}
+
+.motif-flowers .motif-gif {
+  mix-blend-mode: normal;
+}
+
+.motif-flowers-l {
+  left: -18%;
+  top: 36%;
+}
+
+.motif-flowers-r {
+  right: -18%;
+  top: 40%;
+  transform: scaleX(-1);
 }
 
 /* Floating petals */
@@ -537,7 +1275,7 @@ body {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(180deg, #fdf2f5, #f7e4ea);
+  background: linear-gradient(180deg, #f7f1e8, #efe4d4);
 }
 
 .wedding-card-img,
@@ -558,135 +1296,78 @@ body {
   filter: drop-shadow(0 14px 24px #c46d8422);
 }
 
-.wedding-card-caption,
-.dance-couple-caption {
+.invite-caption {
   position: absolute;
-  z-index: 4;
-  bottom: 18px;
+  z-index: 5;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(88%, 280px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.invite-caption-eyebrow {
+  margin: 0 0 4px;
+  font: 600 10px/1 var(--sans);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #c46d84;
+  animation: caption-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.invite-caption-title {
   margin: 0;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: #fffafbd9;
+  background: #fffafbe8;
   font: italic 20px/1.3 var(--serif);
   color: var(--rose-ink);
-  backdrop-filter: blur(6px);
-  animation: caption-fade 1s ease 0.25s both;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px #c46d8422;
+  animation: caption-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
 }
 
-/* Peacock feather motion over the invitation peacock (bottom-left) */
-.peacock-tail {
-  position: absolute;
-  left: 0;
-  bottom: 6%;
-  width: 52%;
-  height: 42%;
-  z-index: 2;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.peacock-plume {
-  position: absolute;
-  display: block;
-  transform-origin: 50% 8%;
-  opacity: 0.72;
-  filter: drop-shadow(0 2px 3px #1a3a4022);
-  animation: peacock-plume-sway ease-in-out infinite;
-}
-
-.peacock-plume-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.peacock-plume-1 {
-  left: 4%;
-  top: 8%;
-  width: 38px;
-  height: 86px;
-  transform: rotate(-28deg);
-  animation-duration: 3.8s;
-  animation-delay: 0s;
-}
-.peacock-plume-2 {
-  left: 14%;
-  top: 2%;
-  width: 42px;
-  height: 96px;
-  transform: rotate(-12deg);
-  animation-duration: 4.4s;
-  animation-delay: 0.35s;
-  opacity: 0.8;
-}
-.peacock-plume-3 {
-  left: 24%;
-  top: 0%;
-  width: 40px;
-  height: 90px;
-  transform: rotate(4deg);
-  animation-duration: 3.5s;
-  animation-delay: 0.7s;
-}
-.peacock-plume-4 {
-  left: 34%;
-  top: 6%;
-  width: 36px;
-  height: 82px;
-  transform: rotate(16deg);
-  animation-duration: 4.1s;
-  animation-delay: 0.2s;
-  opacity: 0.65;
-}
-.peacock-plume-5 {
-  left: 8%;
-  top: 28%;
-  width: 34px;
-  height: 78px;
-  transform: rotate(-36deg);
-  animation-duration: 4.7s;
-  animation-delay: 1s;
-  opacity: 0.58;
-}
-.peacock-plume-6 {
-  left: 28%;
-  top: 22%;
-  width: 32px;
-  height: 74px;
-  transform: rotate(10deg);
-  animation-duration: 3.9s;
-  animation-delay: 0.55s;
-  opacity: 0.62;
-}
-.peacock-plume-7 {
-  left: 40%;
-  top: 18%;
-  width: 30px;
-  height: 70px;
-  transform: rotate(28deg);
-  animation-duration: 4.6s;
-  animation-delay: 1.2s;
-  opacity: 0.55;
-}
-
-@keyframes peacock-plume-sway {
-  0%,
-  100% {
-    translate: 0 0;
-    rotate: 0deg;
+@keyframes caption-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    letter-spacing: 0.2em;
   }
-  35% {
-    translate: 3px -2px;
-    rotate: 3.5deg;
-  }
-  70% {
-    translate: -2px 1px;
-    rotate: -2.5deg;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: normal;
   }
 }
 
-/* In-image effects: shimmer, sparks, dust */
-.scene-fx {
+/* Soft depth when pointer moves (motion-graphic invite feel) */
+.brand-stage {
+  --tilt-x: 0;
+  --tilt-y: 0;
+}
+
+.brand-show.wedding-show .wedding-card-img,
+.brand-show.couple-show .dance-couple-img {
+  transform: translate3d(
+    calc(var(--tilt-x) * -6px),
+    calc(var(--tilt-y) * -4px),
+    0
+  );
+  transition: transform 0.45s ease;
+}
+
+.invite-life {
+  transform: translate3d(
+    calc(var(--tilt-x) * 10px),
+    calc(var(--tilt-y) * 8px),
+    0
+  );
+  transition: transform 0.45s ease;
+}
+
+/* Living invite overlays — petals, sparkles, soft drapes, birds */
+.invite-life {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -694,132 +1375,245 @@ body {
   overflow: hidden;
 }
 
-.scene-fx-wedding .scene-dust {
-  display: none;
+.life-bloom {
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 40%;
+  background: radial-gradient(#fff6f888, transparent 70%);
+  animation: life-bloom 5.5s ease-in-out infinite;
 }
 
-.scene-shimmer {
+.life-shimmer {
   position: absolute;
-  top: -20%;
-  left: -40%;
-  width: 45%;
-  height: 140%;
+  top: -25%;
+  left: -50%;
+  width: 42%;
+  height: 150%;
   background: linear-gradient(
     105deg,
-    transparent 30%,
-    #ffffff55 48%,
-    #ffe6f088 52%,
-    transparent 70%
+    transparent 28%,
+    #ffffff66 48%,
+    #ffe6f077 54%,
+    transparent 72%
   );
-  transform: skewX(-12deg);
-  animation: scene-shimmer 4.8s ease-in-out infinite;
+  transform: skewX(-14deg);
+  animation: life-shimmer 5.2s ease-in-out infinite;
 }
 
-.scene-fx-couple .scene-shimmer {
+.life-drape {
+  position: absolute;
+  top: -2%;
+  width: 28%;
+  height: 34%;
+  background: linear-gradient(180deg, #f7c5d466, transparent 75%);
+  filter: blur(0.5px);
+  transform-origin: 50% 0%;
+  animation: life-drape 4.8s ease-in-out infinite;
+}
+
+.life-drape-l {
+  left: -4%;
+  border-radius: 0 0 60% 40%;
+}
+
+.life-drape-r {
+  right: -4%;
+  border-radius: 0 0 40% 60%;
+  animation-delay: 0.8s;
   animation-duration: 5.4s;
-  background: linear-gradient(
-    105deg,
-    transparent 32%,
-    #ffffff44 49%,
-    #f7c5d455 53%,
-    transparent 68%
-  );
 }
 
-.scene-spark {
+.life-petal {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  top: -8%;
+  width: 9px;
+  height: 12px;
+  border-radius: 60% 40% 55% 45%;
+  background: linear-gradient(145deg, #ffe0ea, #d48a9c);
+  opacity: 0.65;
+  animation: life-petal linear infinite;
+}
+
+.invite-life-couple .life-petal {
+  background: linear-gradient(145deg, #fff0f5, #c46d84);
+}
+
+.life-petal-1 { left: 8%; animation-duration: 8s; animation-delay: 0s; }
+.life-petal-2 { left: 18%; width: 7px; height: 10px; animation-duration: 9.5s; animation-delay: 1.1s; }
+.life-petal-3 { left: 30%; animation-duration: 7.2s; animation-delay: 0.4s; }
+.life-petal-4 { left: 42%; width: 6px; height: 9px; animation-duration: 10s; animation-delay: 2s; }
+.life-petal-5 { left: 55%; animation-duration: 8.6s; animation-delay: 0.9s; }
+.life-petal-6 { left: 66%; width: 8px; height: 11px; animation-duration: 9.2s; animation-delay: 1.6s; }
+.life-petal-7 { left: 76%; animation-duration: 7.8s; animation-delay: 0.3s; }
+.life-petal-8 { left: 86%; width: 7px; height: 10px; animation-duration: 11s; animation-delay: 2.4s; }
+.life-petal-9 { left: 48%; animation-duration: 8.4s; animation-delay: 3.1s; }
+.life-petal-10 { left: 22%; width: 6px; height: 8px; animation-duration: 9.8s; animation-delay: 2.8s; }
+
+.life-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: radial-gradient(#fff8e8, #f0c5d8 55%, transparent 70%);
   box-shadow: 0 0 10px #ffe6f0aa;
-  animation: scene-spark 3.2s ease-in-out infinite;
+  animation: life-spark 2.8s ease-in-out infinite;
 }
 
-.scene-spark-1 { left: 18%; top: 22%; animation-delay: 0s; }
-.scene-spark-2 { left: 72%; top: 18%; animation-delay: 0.7s; width: 5px; height: 5px; }
-.scene-spark-3 { left: 58%; top: 36%; animation-delay: 1.3s; }
-.scene-spark-4 { left: 28%; top: 48%; animation-delay: 1.9s; width: 4px; height: 4px; }
-.scene-spark-5 { left: 78%; top: 55%; animation-delay: 2.4s; }
+.life-spark-1 { left: 16%; top: 18%; }
+.life-spark-2 { left: 72%; top: 14%; animation-delay: 0.5s; width: 4px; height: 4px; }
+.life-spark-3 { left: 54%; top: 28%; animation-delay: 1s; }
+.life-spark-4 { left: 28%; top: 40%; animation-delay: 1.4s; width: 3px; height: 3px; }
+.life-spark-5 { left: 80%; top: 46%; animation-delay: 0.8s; }
+.life-spark-6 { left: 40%; top: 58%; animation-delay: 1.8s; width: 4px; height: 4px; }
+.life-spark-7 { left: 62%; top: 66%; animation-delay: 2.1s; }
+.life-spark-8 { left: 12%; top: 72%; animation-delay: 1.2s; width: 3px; height: 3px; }
 
-.scene-dust {
+.life-bird {
   position: absolute;
-  width: 8px;
-  height: 11px;
-  border-radius: 60% 40% 55% 45%;
-  background: linear-gradient(145deg, #f7c5d4, #d48a9c);
+  width: 14px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c49a5a;
   opacity: 0.55;
-  animation: scene-dust linear infinite;
+  filter: drop-shadow(0 1px 1px #00000022);
+  animation: life-bird linear infinite;
 }
 
-.scene-dust-1 { left: 12%; top: -8%; animation-duration: 7.5s; animation-delay: 0s; }
-.scene-dust-2 { left: 40%; top: -10%; animation-duration: 9s; animation-delay: 1.2s; width: 6px; height: 9px; }
-.scene-dust-3 { left: 66%; top: -6%; animation-duration: 8.2s; animation-delay: 0.5s; }
-.scene-dust-4 { left: 84%; top: -12%; animation-duration: 10s; animation-delay: 2s; width: 7px; height: 10px; }
-
-.scene-fx-couple .scene-dust {
-  background: linear-gradient(145deg, #ffe0ea, #c46d84);
+.life-bird::before,
+.life-bird::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  width: 8px;
+  height: 3px;
+  background: #b08a4a;
+  border-radius: 50%;
 }
 
-@keyframes scene-shimmer {
+.life-bird::before { left: -4px; transform: rotate(-18deg); }
+.life-bird::after { right: -4px; transform: rotate(18deg); }
+
+.life-bird-1 { top: 18%; animation-duration: 14s; animation-delay: 0s; }
+.life-bird-2 { top: 26%; width: 11px; height: 5px; animation-duration: 17s; animation-delay: 3s; opacity: 0.4; }
+.life-bird-3 { top: 22%; animation-duration: 15.5s; animation-delay: 7s; opacity: 0.48; }
+
+.life-orb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(#ffffffcc, #f7c5d455 45%, transparent 70%);
+  animation: life-orb 6s ease-in-out infinite;
+}
+
+.life-orb-1 { left: 18%; top: 30%; }
+.life-orb-2 { left: 70%; top: 24%; animation-delay: 1.2s; width: 14px; height: 14px; }
+.life-orb-3 { left: 48%; top: 58%; animation-delay: 2.1s; width: 12px; height: 12px; }
+
+@keyframes life-bloom {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes life-shimmer {
   0% {
-    left: -45%;
+    left: -50%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  100% {
+    left: 125%;
+    opacity: 0;
+  }
+}
+
+@keyframes life-drape {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2.5deg) translateY(2%);
+  }
+}
+
+@keyframes life-petal {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
     opacity: 0;
   }
   12% {
     opacity: 0.7;
   }
-  45% {
-    opacity: 0.35;
-  }
   100% {
-    left: 120%;
+    transform: translate3d(18px, 118%, 0) rotate(220deg);
     opacity: 0;
   }
 }
 
-@keyframes scene-spark {
+@keyframes life-spark {
   0%,
   100% {
-    opacity: 0.15;
-    transform: scale(0.7);
+    opacity: 0.12;
+    transform: scale(0.65);
   }
   50% {
     opacity: 1;
-    transform: scale(1.25);
+    transform: scale(1.3);
   }
 }
 
-@keyframes scene-dust {
+@keyframes life-bird {
   0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    opacity: 0;
+    left: -10%;
+    transform: translateY(0) scaleX(1);
   }
-  15% {
-    opacity: 0.6;
+  45% {
+    transform: translateY(-10px) scaleX(1);
+  }
+  50% {
+    left: 110%;
+    transform: translateY(-6px) scaleX(1);
+  }
+  50.01% {
+    transform: translateY(0) scaleX(-1);
+  }
+  95% {
+    transform: translateY(8px) scaleX(-1);
   }
   100% {
-    transform: translate3d(12px, 115%, 0) rotate(180deg);
-    opacity: 0;
+    left: -10%;
+    transform: translateY(0) scaleX(-1);
   }
 }
 
-@keyframes caption-fade {
-  from {
-    opacity: 0;
+@keyframes life-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
   }
-  to {
-    opacity: 1;
+  50% {
+    transform: translate3d(6px, -14px, 0) scale(1.15);
+    opacity: 0.8;
   }
 }
 
-/* Slot machine: reels clipped into painted windows (art is cover-cropped in 9:16 stage) */
+/* Casino save-the-date machine */
 .date-slot {
   position: relative;
   width: 100%;
   height: 100%;
-  /* Match the soft pink sky in save-date-slot art */
-  background: #fde3e6;
+  background: #f3ebe0;
 }
 
 .date-slot-hitbox {
@@ -839,16 +1633,21 @@ body {
   animation: slot-invite 2.8s ease-in-out infinite;
 }
 
+.date-slot.is-spinning .date-slot-frame {
+  animation: slot-rumble 0.12s linear infinite;
+}
+
 .date-slot-pulse {
   position: absolute;
-  top: 44%;
-  left: 30%;
-  width: 40%;
-  height: 14%;
+  top: 42.5%;
+  left: 23%;
+  width: 57%;
+  height: 11%;
   border-radius: 12px;
-  box-shadow: 0 0 0 0 #c46d8466;
+  box-shadow: 0 0 0 0 #c4a35a88;
   animation: slot-pulse 2.2s ease-out infinite;
   pointer-events: none;
+  z-index: 4;
 }
 
 .date-slot-frame {
@@ -867,70 +1666,144 @@ body {
   user-select: none;
 }
 
+/* Animated lever — sized/placed to cover the painted handle exactly */
+.date-slot-arm {
+  position: absolute;
+  top: 29.5%;
+  right: 2%;
+  width: 5.8%;
+  height: 21%;
+  z-index: 5;
+  pointer-events: none;
+  transform-origin: 50% 92%;
+  filter: drop-shadow(0 2px 3px #5a463848);
+}
+
+.date-slot.lever-pulled .date-slot-arm {
+  animation: lever-yank 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.date-slot-arm-mount {
+  position: absolute;
+  left: 16%;
+  bottom: 0;
+  width: 68%;
+  height: 18%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #f0d78a, #c4963e 55%, #8a6230 100%);
+  box-shadow: inset 0 1px 2px #fff6c888;
+  z-index: 1;
+}
+
+.date-slot-arm-shaft {
+  position: absolute;
+  left: 44%;
+  top: 16%;
+  bottom: 8%;
+  width: 12%;
+  height: auto;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8a6230, #e8c878 42%, #f4e2a4 55%, #a67c3d 100%);
+  box-shadow: inset 1px 0 2px #fff8d866;
+  z-index: 2;
+}
+
+.date-slot-arm-knob {
+  position: absolute;
+  left: 18%;
+  top: 0;
+  width: 64%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff8d0 0%, #efd070 32%, #c4963e 70%, #8a6230 100%);
+  box-shadow:
+    inset -2px -3px 5px #5a463844,
+    inset 2px 2px 4px #fff8d0aa;
+  z-index: 3;
+}
+
 .date-slot-window {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 3;
 }
 
-/*
-  Image 935×1024 cover-cropped into 9:16 stage:
-  sides crop ~19.2% each → map image % into stage %
-  Inset slightly so panels sit inside the painted gold frames
-*/
+.date-slot-glass {
+  position: absolute;
+  top: 42.8%;
+  left: 22.8%;
+  width: 58.1%;
+  height: 10.4%;
+  border-radius: 4px;
+  background: linear-gradient(
+    115deg,
+    #ffffff00 0%,
+    #ffffff33 28%,
+    #ffffff00 42%,
+    #ffffff18 70%,
+    #ffffff00 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
 .date-slot-reel {
   position: absolute;
-  top: 45.3%;
-  height: 10.2%;
+  /* Painted cream windows — tall enough to hide art flowers under the fill */
+  top: 41.8%;
+  height: 13.5%;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 2px;
   background: transparent;
   opacity: 0;
-  font: 700 clamp(12px, 3.8cqw, 18px) / 1 var(--serif);
-  letter-spacing: 0.04em;
-  transition: opacity 0.12s ease;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 86%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 14%,
-    #000 86%,
-    transparent 100%
-  );
+  font: 800 clamp(15px, 4.8cqw, 24px) / 1 var(--sans);
+  letter-spacing: 0.03em;
+  transition: opacity 0.12s ease, box-shadow 0.35s ease, background 0.2s ease;
 }
 
 .date-slot.is-active .date-slot-reel {
   opacity: 1;
-  /* Same cream as the painted reel windows (#fceee1) */
   background:
     linear-gradient(
       90deg,
-      #f0ddd0 0%,
-      #fceee1 18%,
-      #fff8f2 50%,
-      #fceee1 82%,
-      #f0ddd0 100%
+      #e8d4c0 0%,
+      #fff8f0 16%,
+      #fffaf4 50%,
+      #fff8f0 84%,
+      #e8d4c0 100%
     );
   box-shadow:
-    inset 0 10px 14px #e5c9b855,
-    inset 0 -8px 12px #ffffff77;
+    inset 0 10px 14px #c4a78c55,
+    inset 0 -8px 12px #ffffff88,
+    inset 0 0 0 1px #c4a35a44;
 }
 
-.date-slot-reel.reel-1 { left: 24%; width: 15%; }
-.date-slot-reel.reel-2 { left: 43.6%; width: 15.4%; }
-.date-slot-reel.reel-3 { left: 64%; width: 15%; }
+.date-slot-reel.reel-1 { left: 21.8%; width: 19.4%; }
+.date-slot-reel.reel-2 { left: 42.6%; width: 19.8%; }
+.date-slot-reel.reel-3 { left: 63.7%; width: 18%; }
 
 .date-slot-strip {
   display: flex;
   flex-direction: column;
   width: 100%;
   will-change: transform;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
 }
 
 .date-slot-cell {
@@ -938,48 +1811,114 @@ body {
   display: grid;
   place-items: center;
   width: 100%;
-  padding: 0 1px;
+  padding: 0 2px;
   box-sizing: border-box;
-  color: #c49a5a;
+  color: #9a6b3a;
+  text-shadow: 0 1px 0 #fffaf2;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.date-slot-final {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: #7a4e22;
+  font-weight: 800;
   text-shadow: 0 1px 0 #fffaf2;
 }
 
 .date-slot-reel.spinning .date-slot-strip {
-  filter: blur(2px) contrast(1.05);
+  filter: blur(2.4px) brightness(1.08) contrast(1.1);
 }
 
 .date-slot-reel.landed .date-slot-strip {
   filter: none;
 }
 
-.date-slot-reel.landed .date-slot-cell {
-  color: #a67c3d;
+.date-slot-reel.landed {
+  animation: reel-lock 0.35s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+  box-shadow:
+    inset 0 12px 16px #c4a78c66,
+    inset 0 -10px 14px #ffffff88,
+    inset 0 0 0 2px #c4a35a,
+    0 0 16px #c4a35a66;
 }
 
-.date-slot-win {
+.date-slot-reel.landed .date-slot-cell {
+  color: #7a4e22;
+  font-weight: 800;
+}
+
+.date-slot.is-won .date-slot-reel.landed {
+  animation: reel-jackpot 0.9s ease-in-out 2;
+}
+
+.date-slot-hint {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   left: 50%;
-  bottom: 4%;
+  bottom: 5%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: 999px;
-  background: #fffafbe8;
-  color: #8f4f62;
-  font: italic 17px/1.2 var(--serif);
+  background: #fffcf7e6;
+  color: #8a6558;
+  font: 600 11px/1.2 var(--sans);
   letter-spacing: 0.08em;
-  backdrop-filter: blur(6px);
-  box-shadow: 0 8px 22px #c46d8430;
-  animation: win-fade 0.55s ease both;
+  text-transform: uppercase;
+  white-space: nowrap;
   pointer-events: none;
+  animation: win-fade 0.6s ease both;
 }
 
-.date-slot-win strong {
-  font-style: normal;
-  font-family: var(--sans);
-  color: #a67c3d;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
+
+.date-slot-jackpot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.jackpot-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(#fff8c8, #e0b84a 55%, transparent 70%);
+  animation: jackpot-spark 0.9s ease-out both;
+}
+
+.jackpot-spark-1 { left: 28%; top: 42%; animation-delay: 0s; }
+.jackpot-spark-2 { left: 48%; top: 40%; animation-delay: 0.05s; }
+.jackpot-spark-3 { left: 68%; top: 43%; animation-delay: 0.1s; }
+.jackpot-spark-4 { left: 36%; top: 48%; animation-delay: 0.08s; }
+.jackpot-spark-5 { left: 58%; top: 49%; animation-delay: 0.12s; }
+.jackpot-spark-6 { left: 44%; top: 38%; animation-delay: 0.15s; }
+.jackpot-spark-7 { left: 22%; top: 50%; animation-delay: 0.18s; }
+.jackpot-spark-8 { left: 74%; top: 50%; animation-delay: 0.2s; }
+.jackpot-spark-9 { left: 40%; top: 54%; animation-delay: 0.1s; }
+.jackpot-spark-10 { left: 62%; top: 36%; animation-delay: 0.22s; }
+.jackpot-spark-11 { left: 52%; top: 55%; animation-delay: 0.14s; }
+.jackpot-spark-12 { left: 33%; top: 36%; animation-delay: 0.16s; }
 
 @keyframes slot-invite {
   0%,
@@ -987,24 +1926,115 @@ body {
     filter: brightness(1);
   }
   50% {
-    filter: brightness(1.04);
+    filter: brightness(1.05) saturate(1.05);
   }
 }
 
 @keyframes slot-pulse {
   0% {
-    box-shadow: 0 0 0 0 #c46d8488;
-    opacity: 0.7;
+    box-shadow: 0 0 0 0 #c4a35a88;
+    opacity: 0.75;
   }
   70% {
-    box-shadow: 0 0 0 18px #c46d8400;
+    box-shadow: 0 0 0 18px #c4a35a00;
     opacity: 0;
   }
   100% {
-    box-shadow: 0 0 0 0 #c46d8400;
+    box-shadow: 0 0 0 0 #c4a35a00;
     opacity: 0;
   }
 }
+
+@keyframes slot-rumble {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-1.5px, 1px, 0);
+  }
+  50% {
+    transform: translate3d(1.5px, -1px, 0);
+  }
+  75% {
+    transform: translate3d(-1px, 0.5px, 0);
+  }
+}
+
+@keyframes lever-yank {
+  0% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(38deg);
+  }
+  70% {
+    transform: rotate(28deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes reel-lock {
+  0% {
+    transform: translateY(-4%);
+  }
+  60% {
+    transform: translateY(2%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes reel-jackpot {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes jackpot-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes jackpot-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx, 12px), var(--sy, -28px)) scale(1.2);
+  }
+}
+
+.jackpot-spark-1 { --sx: -18px; --sy: -32px; }
+.jackpot-spark-2 { --sx: 0px; --sy: -40px; }
+.jackpot-spark-3 { --sx: 22px; --sy: -30px; }
+.jackpot-spark-4 { --sx: -28px; --sy: -8px; }
+.jackpot-spark-5 { --sx: 30px; --sy: -10px; }
+.jackpot-spark-6 { --sx: 8px; --sy: -36px; }
+.jackpot-spark-7 { --sx: -34px; --sy: 6px; }
+.jackpot-spark-8 { --sx: 36px; --sy: 4px; }
+.jackpot-spark-9 { --sx: -10px; --sy: 18px; }
+.jackpot-spark-10 { --sx: 16px; --sy: -44px; }
+.jackpot-spark-11 { --sx: 4px; --sy: 22px; }
+.jackpot-spark-12 { --sx: -20px; --sy: -24px; }
 
 @keyframes win-fade {
   from {
@@ -1055,14 +2085,59 @@ body {
   .petal,
   .feather-wrap,
   .feather-svg,
-  .scene-shimmer,
-  .scene-spark,
-  .scene-dust,
-  .peacock-plume,
+  .life-bloom,
+  .life-shimmer,
+  .life-drape,
+  .life-petal,
+  .life-spark,
+  .life-bird,
+  .life-orb,
+  .invite-caption-eyebrow,
+  .invite-caption-title,
   .date-slot.is-idle .date-slot-art,
+  .date-slot.is-spinning .date-slot-frame,
+  .date-slot.lever-pulled .date-slot-arm,
+  .date-slot-reel.landed,
+  .date-slot.is-won .date-slot-reel.landed,
+  .jackpot-spark,
   .date-slot-pulse,
   .venue-shot img {
     animation: none !important;
+  }
+
+  .brand-show.wedding-show .wedding-card-img,
+  .brand-show.couple-show .dance-couple-img,
+  .invite-life {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .event-invite,
+  .event-invite-haldi,
+  .event-invite-wedding,
+  .event-invite-sangeet,
+  .event-invite-reception {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+  }
+
+  .event-invite-art,
+  .fx-sun,
+  .fx-petal,
+  .fx-rose,
+  .fx-veil,
+  .fx-mandap-glow,
+  .fx-curtain,
+  .fx-bling,
+  .fx-star,
+  .fx-moon-glow,
+  .event-invite-shine,
+  .event-invite-meta {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -1071,15 +2146,115 @@ body {
     font-size: 14px;
   }
 
-  .dance-couple-caption {
-    font-size: 18px;
+  .invite-caption-title {
+    font-size: 17px;
   }
+
+  .motif-elephant-l,
+  .motif-nagada-l,
+  .motif-flowers-l {
+    left: -8%;
+  }
+
+  .motif-peacock-main,
+  .motif-elephant-r,
+  .motif-nagada-r,
+  .motif-flowers-r {
+    right: -8%;
+  }
+
+  .motif-peacock {
+    width: 110px;
+    height: 110px;
+  }
+
+  .motif-elephant {
+    width: 128px;
+    height: 128px;
+  }
+
+  .motif-flowers {
+    width: 100px;
+    height: 100px;
+  }
+
+  .motif-nagada {
+    width: 112px;
+    height: 76px;
+  }
+
+  .motif-nagada-l {
+    left: -14%;
+    bottom: 16%;
+  }
+
+  .motif-nagada-r {
+    right: -14%;
+    bottom: 18%;
+  }
+}
+
+/* Soften remaining pink chrome toward cream/gold */
+.entrance-heading:before {
+  background: linear-gradient(#f7f1e8f2 0%, #f7f1e8e0 65%, #f7f1e800 100%) !important;
+}
+
+/* No full-bleed cream bar — it washed out the bottom elephants */
+.opening-cue:before {
+  content: none !important;
+  display: none !important;
+}
+
+.opening-cue {
+  z-index: 6;
+  width: auto !important;
+  max-width: min(92vw, 320px) !important;
+  padding: 8px 16px !important;
+  border-radius: 999px;
+  background: #fffcf7d8;
+  box-shadow: 0 6px 18px #5a463818;
+  color: var(--rose-ink) !important;
+  font: italic 16px/1.3 var(--serif) !important;
+  letter-spacing: 0.02em !important;
+  bottom: 28px !important;
+  pointer-events: none;
+}
+
+/* Couple/slot: drop the bottom cue — card caption is enough, elephants stay clear */
+.phase-couple .opening-cue,
+.phase-slot .opening-cue {
+  display: none !important;
+}
+
+/* Keep couple caption off the elephant strip at the card base */
+.phase-couple .invite-caption,
+.brand-show.couple-show .invite-caption {
+  bottom: 18%;
+  width: min(78%, 240px);
+}
+
+.brand-show.couple-show .invite-caption-title {
+  padding: 6px 12px;
+  background: #fffcf7cc;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px #5a463814;
+}
+
+.brand-logo,
+.hero-logo,
+.inside-logo {
+  background: #fffcf7;
+  border-color: #e5d9c8;
+}
+
+nav {
+  background: #f7f1e8 !important;
 }
 
 .site-footer {
   padding: 56px 6% 40px;
   text-align: center;
-  background: #f3d5df;
+  background: #efe4d4;
 }
 
 .site-footer h2 {
