@@ -1071,6 +1071,15 @@ body {
   grid-template-columns: 1.2fr 0.9fr;
 }
 
+.venue-card.venue-card-solo {
+  grid-template-columns: 1fr;
+}
+
+.venue-card-solo .venue-card-copy {
+  align-items: center;
+  text-align: center;
+}
+
 .venue-card:nth-child(even) .venue-card-copy {
   order: 2;
 }
@@ -1613,7 +1622,7 @@ body {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(180deg, #f7f1e8, #efe4d4);
+  background: #fdf7eb;
 }
 
 .wedding-card-img,
@@ -1629,9 +1638,8 @@ body {
 .dance-couple-img {
   width: 88%;
   height: auto;
-  max-height: 78%;
+  max-height: 88%;
   object-fit: contain;
-  filter: drop-shadow(0 14px 24px #c46d8422);
 }
 
 .invite-caption {
@@ -3248,8 +3256,8 @@ nav {
   }
 
   .dance-couple-img {
-    width: min(92%, 360px);
-    max-height: min(70%, 58svh);
+    width: min(94%, 420px);
+    max-height: min(84%, 74svh);
   }
 
   .invite-caption {

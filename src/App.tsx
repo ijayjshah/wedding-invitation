@@ -9,7 +9,6 @@ import {
   celebration,
   couple,
   events,
-  maps,
   media,
   shuffle,
   slotSymbols,
@@ -68,71 +67,6 @@ function Reveal({
   )
 }
 
-function EventInviteFx({ tone }: { tone: (typeof events)[number]['tone'] }) {
-  if (tone === 'haldi') {
-    return (
-      <div className="invite-fx invite-fx-haldi" aria-hidden="true">
-        <span className="fx-sun" />
-        {Array.from({ length: 9 }, (_, i) => (
-          <span key={i} className={`fx-petal fx-petal-${i + 1}`} />
-        ))}
-      </div>
-    )
-  }
-  if (tone === 'wedding') {
-    return (
-      <div className="invite-fx invite-fx-wedding" aria-hidden="true">
-        <span className="fx-veil" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <span key={i} className={`fx-rose fx-rose-${i + 1}`} />
-        ))}
-        <span className="fx-mandap-glow" />
-      </div>
-    )
-  }
-  if (tone === 'sangeet') {
-    return (
-      <div className="invite-fx invite-fx-sangeet" aria-hidden="true">
-        <span className="fx-curtain fx-curtain-l" />
-        <span className="fx-curtain fx-curtain-r" />
-        {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className={`fx-bling fx-bling-${i + 1}`} />
-        ))}
-      </div>
-    )
-  }
-  return (
-    <div className="invite-fx invite-fx-reception" aria-hidden="true">
-      {Array.from({ length: 14 }, (_, i) => (
-        <span key={i} className={`fx-star fx-star-${i + 1}`} />
-      ))}
-      <span className="fx-moon-glow" />
-    </div>
-  )
-}
-
-const eventMotifs: Record<
-  (typeof events)[number]['tone'],
-  { src: string; place: string }[]
-> = {
-  haldi: [
-    { src: media.flowers, place: 'motif-event motif-event-tl' },
-    { src: media.flowers, place: 'motif-event motif-event-br' },
-  ],
-  wedding: [
-    { src: media.peacock, place: 'motif-event motif-event-tr' },
-    { src: media.flowers, place: 'motif-event motif-event-bl' },
-  ],
-  sangeet: [
-    { src: media.nagada, place: 'motif-event motif-event-tl' },
-    { src: media.nagada, place: 'motif-event motif-event-tr motif-flip' },
-  ],
-  reception: [
-    { src: media.elephant, place: 'motif-event motif-event-bl' },
-    { src: media.elephant, place: 'motif-event motif-event-br motif-flip' },
-  ],
-}
-
 function EventInviteCard({
   event,
   index,
@@ -141,7 +75,6 @@ function EventInviteCard({
   index: number
 }) {
   const { ref, visible } = useInView<HTMLElement>()
-  const motifs = eventMotifs[event.tone] ?? []
 
   return (
     <article
@@ -150,14 +83,6 @@ function EventInviteCard({
       style={{ '--invite-i': index } as CSSProperties}
     >
       <div className="event-invite-stage">
-        {motifs.map((motif, i) => (
-          <MotifGif
-            key={`${event.id}-${i}`}
-            src={motif.src}
-            className={motif.place}
-            imgClassName="motif-gif"
-          />
-        ))}
         <div className="event-invite-frame">
           <img
             className="event-invite-art"
@@ -165,28 +90,11 @@ function EventInviteCard({
             alt={`${event.title} — ${event.date}`}
             loading="lazy"
           />
-          <EventInviteFx tone={event.tone} />
-          <span className="event-invite-shine" aria-hidden="true" />
         </div>
       </div>
-      <div className="event-invite-meta">
-        <p className="event-kicker">
-          {event.label}
-        </p>
-        <h3>{event.title}</h3>
-        <p className="event-description">{event.description}</p>
-        <p className="event-date">{event.date}</p>
-        <p className="event-time">{event.time}</p>
-        <p className="event-venue">{event.venueLabel}</p>
-        <a
-          className="text-link"
-          href={event.map}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Get directions →
-        </a>
-      </div>
+      <h3 className="sr-only">
+        {event.title} — {event.date}, {event.time}, {event.venueLabel}
+      </h3>
     </article>
   )
 }
@@ -341,10 +249,6 @@ function DanceCouple() {
         className="dance-couple-img"
       />
       <InviteLife tone="couple" />
-      <div className="invite-caption">
-        <p className="invite-caption-eyebrow">Harshil & Megha</p>
-        <p className="invite-caption-title">May I have this dance?</p>
-      </div>
     </div>
   )
 }
@@ -848,8 +752,21 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     }
   }, [onProgress])
 
-  const doorOpen = clamp((progress - 0.02) / 0.28)
-  const headingOpacity = 1 - clamp((progress - 0.015) / 0.14)
+  // Doors open by themselves shortly after the guest lands on the site
+  const [doorOpen, setDoorOpen] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const delay = 900
+    const duration = 1800
+    const startAt = performance.now() + delay
+    const step = (now: number) => {
+      const t = clamp((now - startAt) / duration)
+      setDoorOpen(1 - (1 - t) ** 3)
+      if (t < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [])
   // Keep wedding + dance fully visible even if user keeps scrolling
   const stageOpacity =
     phase === 'wedding' || phase === 'couple'
@@ -860,15 +777,6 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   // Keep the slot visible until the guest has a chance to tap it
   const inside = progress >= 0.98 && phase === 'slot' && dateRevealed
   const doorsWide = doorOpen > 0.75
-
-  // Reset only when user returns to the top
-  useEffect(() => {
-    if (progress >= 0.08) return
-    showStarted.current = false
-    clearSequence()
-    setPhase('doors')
-    setDateRevealed(false)
-  }, [progress])
 
   // Start the show once doors are open — do NOT clear timers on scroll
   useEffect(() => {
@@ -888,9 +796,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   }, [doorsWide, reduced])
 
   const cueText =
-    phase === 'doors'
-      ? 'Scroll gently — the doors will open'
-      : phase === 'wedding'
+    phase === 'wedding'
         ? 'A little invitation to our biggest days'
         : phase === 'couple'
           ? 'Our first dance…'
@@ -902,7 +808,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     <section
       ref={sectionRef}
       className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} phase-${phase}`}
-      aria-label="Your invitation opens as you scroll"
+      aria-label="Your invitation"
     >
       <div className="entrance-sticky">
         <div
@@ -938,19 +844,11 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           />
         </div>
 
-        <div
-          className="entrance-heading"
-          style={{ opacity: phase === 'doors' ? headingOpacity : 0 }}
-        >
-          <p className="eyebrow">Together with our families</p>
-          <h1>
-            {couple.partnerOne} <em>&</em> {couple.partnerTwo}
-          </h1>
-          <p className="date">{celebration.dateRange}</p>
-          <p className="hero-note">A little invitation to our biggest days.</p>
-        </div>
+        <h1 className="sr-only">
+          {couple.partnerOne} & {couple.partnerTwo} · {celebration.dateRange}
+        </h1>
 
-        {!inside ? (
+        {!inside && phase !== 'doors' ? (
           <p className="opening-cue">
             {cueText}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -964,12 +862,6 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
             </svg>
           </p>
         ) : null}
-
-        {progress < 0.08 ? (
-          <a className="skip-intro" href="#invitation">
-            Skip to invitation
-          </a>
-        ) : null}
       </div>
     </section>
   )
@@ -978,14 +870,12 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
 function VenueGallery({
   title,
   subtitle,
-  address,
   map,
   photos,
   index = 0,
 }: {
   title: string
   subtitle: string
-  address: string
   map: string
   photos: string[]
   index?: number
@@ -996,24 +886,25 @@ function VenueGallery({
   return (
     <article
       ref={ref}
-      className={`venue-card reveal reveal-up ${visible ? 'is-inview' : ''}`}
+      className={`venue-card reveal reveal-up ${shots.length ? '' : 'venue-card-solo'} ${visible ? 'is-inview' : ''}`}
       style={{ '--reveal-delay': `${index * 120}ms` } as CSSProperties}
     >
       <div className="venue-card-copy">
         <p className="eyebrow">{subtitle}</p>
         <h3>{title}</h3>
-        <p className="venue-address">{address}</p>
         <a className="button" href={map} target="_blank" rel="noreferrer">
           Open in Google Maps
         </a>
       </div>
-      <div className="venue-mosaic" aria-label={`${title} photos`}>
-        {shots.map((src, shotIndex) => (
-          <figure key={src} className={`venue-shot venue-shot-${shotIndex + 1}`}>
-            <img src={src} alt={`${title} glimpse ${shotIndex + 1}`} loading="lazy" />
-          </figure>
-        ))}
-      </div>
+      {shots.length ? (
+        <div className="venue-mosaic" aria-label={`${title} photos`}>
+          {shots.map((src, shotIndex) => (
+            <figure key={src} className={`venue-shot venue-shot-${shotIndex + 1}`}>
+              <img src={src} alt={`${title} glimpse ${shotIndex + 1}`} loading="lazy" />
+            </figure>
+          ))}
+        </div>
+      ) : null}
     </article>
   )
 }
@@ -1177,6 +1068,69 @@ export default function App() {
           </Reveal>
         </section>
 
+        <section
+          id="celebrations"
+          className="section celebrations-section"
+          aria-label="Celebrations"
+        >
+          <Reveal className="section-head">
+            <p className="eyebrow">A celebration of love</p>
+            <h2>Four days. A lifetime of memories.</h2>
+            <p className="section-intro">
+              Scroll through each invite — every celebration has its own night to remember.
+            </p>
+          </Reveal>
+          <div className="event-invite-list">
+            {events.map((event, index) => (
+              <EventInviteCard key={event.id} event={event} index={index} />
+            ))}
+          </div>
+        </section>
+
+        <section id="venue" className="venue-galleries" aria-label="Venue">
+          <Reveal className="section-head">
+            <p className="eyebrow">Meet us here</p>
+            <h2>Where love gathers.</h2>
+            <p className="section-intro">
+              Two beautiful places in {celebration.city}. A little preview of where
+              we’ll celebrate together.
+            </p>
+          </Reveal>
+          <div className="venue-stack">
+            <VenueGallery
+              title={venues.henna.name}
+              subtitle={venues.henna.role}
+              map={venues.henna.map}
+              photos={venues.henna.photos}
+              index={0}
+            />
+            <VenueGallery
+              title={venues.celebrations.name}
+              subtitle={venues.celebrations.role}
+              map={venues.celebrations.map}
+              photos={venues.celebrations.photos}
+              index={1}
+            />
+          </div>
+        </section>
+
+        <section id="rsvp" className="rsvp-section" aria-label="RSVP">
+          <Reveal variant="left" className="rsvp-photo">
+            <img
+              src="/event-wedding.png"
+              alt="An illustrated celebration portrait"
+              loading="lazy"
+            />
+            <span>our forever, with you.</span>
+          </Reveal>
+          <Reveal variant="right" delay={140} className="rsvp-content">
+            <p className="eyebrow">We saved you a seat</p>
+            <h2>Celebrate with us.</h2>
+            <p>Your presence will make our celebration complete.</p>
+            <RsvpForm />
+          </Reveal>
+        </section>
+
         <section className="story-section" aria-label="Our story">
           <div className="story-frame">
             <Reveal className="story-head">
@@ -1232,84 +1186,6 @@ export default function App() {
               <p className="story-note-sign">{storyIntro.noteSignoff}</p>
             </Reveal>
           </div>
-        </section>
-
-        <section
-          id="celebrations"
-          className="section celebrations-section"
-          aria-label="Celebrations"
-        >
-          <Reveal className="section-head">
-            <p className="eyebrow">A celebration of love</p>
-            <h2>Four days. A lifetime of memories.</h2>
-            <p className="section-intro">
-              Scroll through each invite — every celebration has its own night to remember.
-            </p>
-          </Reveal>
-          <div className="event-invite-list">
-            {events.map((event, index) => (
-              <EventInviteCard key={event.id} event={event} index={index} />
-            ))}
-          </div>
-        </section>
-
-        <section id="venue" className="venue-galleries" aria-label="Venue">
-          <Reveal className="section-head">
-            <p className="eyebrow">Meet us here</p>
-            <h2>Where love gathers.</h2>
-            <p className="section-intro">
-              Two beautiful places in {celebration.city}. A little preview of where
-              we’ll celebrate together.
-            </p>
-          </Reveal>
-          <div className="venue-stack">
-            <VenueGallery
-              title={venues.wedding.name}
-              subtitle={venues.wedding.role}
-              address={venues.wedding.address}
-              map={venues.wedding.map}
-              photos={venues.wedding.photos}
-              index={0}
-            />
-            <VenueGallery
-              title={venues.celebrations.name}
-              subtitle={venues.celebrations.role}
-              address={venues.celebrations.address}
-              map={venues.celebrations.map}
-              photos={venues.celebrations.photos}
-              index={1}
-            />
-          </div>
-          <Reveal className="venue-map-actions" delay={160} variant="fade">
-            <a className="button" href={maps.wedding} target="_blank" rel="noreferrer">
-              Wedding map
-            </a>
-            <a
-              className="button button-ghost"
-              href={maps.otherEvents}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Celebrations map
-            </a>
-          </Reveal>
-        </section>
-
-        <section id="rsvp" className="rsvp-section" aria-label="RSVP">
-          <Reveal variant="left" className="rsvp-photo">
-            <img
-              src="/event-wedding.png"
-              alt="An illustrated celebration portrait"
-              loading="lazy"
-            />
-            <span>our forever, with you.</span>
-          </Reveal>
-          <Reveal variant="right" delay={140} className="rsvp-content">
-            <p className="eyebrow">We saved you a seat</p>
-            <h2>Celebrate with us.</h2>
-            <p>Your presence will make our celebration complete.</p>
-            <RsvpForm />
-          </Reveal>
         </section>
       </main>
 

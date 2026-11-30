@@ -20,30 +20,19 @@ export const maps = {
 }
 
 export const venues = {
-  wedding: {
-    name: 'Shivaay',
-    address: 'Sama – Savli Rd, near Narmada Canal, New Sama, Vadodara',
-    map: maps.wedding,
-    role: 'Marriage ceremony',
-    photos: [
-      '/venue/shivaay-1.jpg',
-      '/venue/shivaay-2.jpg',
-      '/venue/shivaay-3.jpg',
-      '/venue/shivaay-4.jpg',
-      '/venue/shivaay-lawn.jpg',
-    ],
+  henna: {
+    name: 'Sweta Park-2',
+    address: 'C-21, Sweta Park-2, Harni-Warsiya Ring Road, Vadodara',
+    map: maps.henna,
+    role: 'The Henna Affair',
+    photos: [] as string[],
   },
   celebrations: {
     name: 'Banyan Paradise Resort',
     address: 'Nr. Dumad Rd, Vemali, Vadodara',
     map: maps.otherEvents,
-    role: 'Haldi · Phere · Bollywood Night · Reception',
-    photos: [
-      '/venue/banyan-1.jpg',
-      '/venue/banyan-2.jpg',
-      '/venue/banyan-3.jpg',
-      '/venue/banyan-4.jpg',
-    ],
+    role: 'Mandap Muhrat · Saffron Stories · Bollywood Night · Phere & Forever · Starry Night',
+    photos: [] as string[],
   },
 }
 
@@ -53,7 +42,7 @@ export const media = {
   musicArtist: 'The_Mountain',
   doors: '/brand/doors.jpg?v=light-cream',
   reveal: '/brand/invitation-reveal.jpg',
-  couple: '/brand/couple-dance.jpg',
+  couple: '/brand/couple-dance.jpg?v=caption1',
   slot: '/brand/save-date-slot-clean.jpg?v=clean-reels2',
   slotIdle: '/brand/save-date-slot.jpg?v=anim-lever4',
   logo: '/brand/logo-hm.jpg',
