@@ -10,12 +10,10 @@ import {
   couple,
   events,
   media,
-  shuffle,
   slotSymbols,
   slotWin,
   story,
   storyIntro,
-  venues,
 } from './content'
 
 const clamp = (value: number, min = 0, max = 1) =>
@@ -867,48 +865,6 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   )
 }
 
-function VenueGallery({
-  title,
-  subtitle,
-  map,
-  photos,
-  index = 0,
-}: {
-  title: string
-  subtitle: string
-  map: string
-  photos: string[]
-  index?: number
-}) {
-  const [shots] = useState(() => shuffle(photos).slice(0, 4))
-  const { ref, visible } = useInView<HTMLElement>()
-
-  return (
-    <article
-      ref={ref}
-      className={`venue-card reveal reveal-up ${shots.length ? '' : 'venue-card-solo'} ${visible ? 'is-inview' : ''}`}
-      style={{ '--reveal-delay': `${index * 120}ms` } as CSSProperties}
-    >
-      <div className="venue-card-copy">
-        <p className="eyebrow">{subtitle}</p>
-        <h3>{title}</h3>
-        <a className="button" href={map} target="_blank" rel="noreferrer">
-          Open in Google Maps
-        </a>
-      </div>
-      {shots.length ? (
-        <div className="venue-mosaic" aria-label={`${title} photos`}>
-          {shots.map((src, shotIndex) => (
-            <figure key={src} className={`venue-shot venue-shot-${shotIndex + 1}`}>
-              <img src={src} alt={`${title} glimpse ${shotIndex + 1}`} loading="lazy" />
-            </figure>
-          ))}
-        </div>
-      ) : null}
-    </article>
-  )
-}
-
 function RsvpForm() {
   const [name, setName] = useState('')
   const [attendance, setAttendance] = useState<'yes' | 'no' | ''>('')
@@ -1025,7 +981,6 @@ export default function App() {
           <span className="nav-hashtag">{couple.hashtag}</span>
         </a>
         <a href="#celebrations">The celebrations</a>
-        <a href="#venue">The venue</a>
         <a className="nav-rsvp" href="#rsvp">
           RSVP
         </a>
@@ -1084,33 +1039,6 @@ export default function App() {
             {events.map((event, index) => (
               <EventInviteCard key={event.id} event={event} index={index} />
             ))}
-          </div>
-        </section>
-
-        <section id="venue" className="venue-galleries" aria-label="Venue">
-          <Reveal className="section-head">
-            <p className="eyebrow">Meet us here</p>
-            <h2>Where love gathers.</h2>
-            <p className="section-intro">
-              Two beautiful places in {celebration.city}. A little preview of where
-              we’ll celebrate together.
-            </p>
-          </Reveal>
-          <div className="venue-stack">
-            <VenueGallery
-              title={venues.henna.name}
-              subtitle={venues.henna.role}
-              map={venues.henna.map}
-              photos={venues.henna.photos}
-              index={0}
-            />
-            <VenueGallery
-              title={venues.celebrations.name}
-              subtitle={venues.celebrations.role}
-              map={venues.celebrations.map}
-              photos={venues.celebrations.photos}
-              index={1}
-            />
           </div>
         </section>
 

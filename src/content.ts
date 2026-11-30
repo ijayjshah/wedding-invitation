@@ -177,7 +177,7 @@ export const events = [
     map: maps.otherEvents,
     venueLabel: 'Banyan Paradise Resort, Vadodara',
     tone: 'sangeet',
-    art: '/events/bollywood-bling.jpg',
+    art: '/events/bollywood-bling.jpg?v=new1',
   },
   {
     id: 'phere',
