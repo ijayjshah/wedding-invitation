@@ -56,53 +56,149 @@ body {
   background: #f7f1e8e8;
 }
 
-/* Our Story — cream / gold theme (override pink from theme-ref) */
+/* Our Story — alternating photos L/R + center spine */
 .story-section {
+  --story-ink: var(--ink);
+  --story-soft: var(--rose-ink);
+  --story-gold: var(--gold);
+  --story-line: var(--line);
+  --story-paper: #fffcf7;
   text-align: center;
-  background: linear-gradient(180deg, #f7f1e8 0%, #f3ebe0 100%) !important;
-  padding: 90px 8%;
+  padding: 72px 4% 80px;
 }
 
-.story-section .eyebrow {
-  color: #a89070;
-}
-
-.story-section h2 {
-  color: #5a4638;
-}
-
-.story-section h2 i,
-.story-section h2 em {
-  color: #b8925a;
-}
-
-.story-timeline {
-  width: min(880px, 100%);
-  margin: 50px auto 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 42px;
-}
-
-.story-moment {
-  text-align: left;
-  grid-template-columns: 1fr 50px 1fr;
-  align-items: center;
-  gap: 25px;
-  display: grid;
+.story-frame {
+  width: min(900px, 100%);
+  margin: 0 auto;
   position: relative;
 }
 
-.story-moment.is-photo-left .story-photo {
+.story-head,
+.story-timeline,
+.story-forever,
+.story-note {
+  position: relative;
+  z-index: 1;
+}
+
+.story-head {
+  margin-bottom: 18px;
+}
+
+.story-mono {
+  margin: 0 0 4px;
+  font: 500 16px/1 var(--serif);
+  letter-spacing: 0.28em;
+  color: var(--story-gold);
+  text-transform: uppercase;
+}
+
+.story-mono::after {
+  content: '❧';
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--gold);
+  opacity: 0.75;
+}
+
+.story-title {
+  margin: 0 0 6px;
+  font: 400 clamp(44px, 7vw, 68px) / 1 'Great Vibes', cursive;
+  color: var(--story-ink);
+  letter-spacing: 0.02em;
+}
+
+.story-subtitle {
+  margin: 0;
+  font: 500 11px/1.3 var(--sans);
+  letter-spacing: 0.2em;
+  color: var(--story-ink);
+  text-transform: uppercase;
+}
+
+.story-timeline {
+  width: 100%;
+  margin: 16px auto 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: relative;
+  padding-top: 16px;
+}
+
+.story-spine {
+  position: absolute;
+  top: 24px;
+  bottom: 6px;
+  left: 50%;
+  width: 1.5px;
+  translate: -50% 0;
+  background: linear-gradient(var(--line), var(--gold) 20%, var(--gold) 80%, var(--line));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.story-bow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 26px;
+  height: 20px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.story-bow::before,
+.story-bow::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 13px;
+  height: 11px;
+  background: var(--rose);
+  border-radius: 50% 50% 40% 40%;
+  box-shadow: 0 1px 0 #fff8;
+}
+
+.story-bow::before {
+  left: 1px;
+  transform: rotate(-28deg);
+}
+
+.story-bow::after {
+  right: 1px;
+  transform: rotate(28deg);
+}
+
+/* 3 columns: photo | spine hearts | text  OR  text | spine | photo */
+.story-moment {
+  text-align: left;
+  grid-template-columns: 1fr 40px 1fr;
+  align-items: center;
+  gap: 12px 18px;
+  display: grid;
+  position: relative;
+  z-index: 1;
+}
+
+.story-moment.is-photo-left .story-polaroid {
   grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
 }
 
 .story-moment.is-photo-left .story-marker {
   grid-column: 2;
+  grid-row: 1;
 }
 
 .story-moment.is-photo-left .story-copy {
   grid-column: 3;
+  grid-row: 1;
+  text-align: left;
 }
 
 .story-moment.is-photo-right .story-copy {
@@ -113,89 +209,194 @@ body {
 
 .story-moment.is-photo-right .story-marker {
   grid-column: 2;
+  grid-row: 1;
 }
 
-.story-moment.is-photo-right .story-photo {
+.story-moment.is-photo-right .story-polaroid {
   grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
 }
 
-.story-photo {
-  margin: 0;
-  overflow: hidden;
-  border-radius: 18px;
-  aspect-ratio: 4 / 5;
-  background: #efe6d8;
-  border: 1px solid #e5d9c8;
-  box-shadow: 0 12px 30px #5a463814;
+.story-moment .story-polaroid {
+  --tilt: -3.2deg;
+  margin: 0 !important;
+  width: min(100%, 200px);
+  background: var(--story-paper) !important;
+  padding: 8px 8px 22px !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 10px 24px #5a463818,
+    0 1px 0 #fff inset !important;
+  transform: rotate(var(--tilt));
+  transition: transform 0.35s ease;
 }
 
-.story-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.55s ease;
+.story-moment.is-photo-right .story-polaroid {
+  --tilt: 3deg;
+}
+
+.story-moment:nth-child(3n) .story-polaroid {
+  --tilt: -2.2deg;
+}
+
+.story-moment:nth-child(4n) .story-polaroid {
+  --tilt: 2.4deg;
+}
+
+.story-moment:nth-child(5n) .story-polaroid {
+  --tilt: -2.6deg;
 }
 
 @media (hover: hover) {
-  .story-photo:hover img {
-    transform: scale(1.035);
+  .story-moment:hover .story-polaroid {
+    transform: rotate(0deg) translateY(-3px);
   }
 }
 
+.story-moment .story-polaroid img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  background: #f0e4e8;
+}
+
+.story-moment .story-polaroid figcaption {
+  margin-top: 7px;
+  font: italic 14px/1.15 'Great Vibes', cursive;
+  color: var(--story-soft);
+  text-align: center;
+}
+
 .story-marker {
-  color: #c4a35a !important;
   justify-content: center;
+  align-items: center;
   height: 100%;
+  min-height: 36px;
   display: flex;
   position: relative;
 }
 
-.story-marker:before,
-.story-marker::before {
-  content: "";
-  background: #e5d9c8 !important;
-  width: 1px;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-
-.story-marker svg {
-  box-sizing: content-box;
-  background: #f3ebe0;
-  color: #c4a35a;
-  padding: 8px 0;
+.story-heart {
+  width: 12px;
+  height: 12px;
+  background: var(--rose);
+  rotate: -45deg;
   position: relative;
-  top: 44%;
-  filter: drop-shadow(0 2px 6px #c4a35a33);
+  box-shadow: 0 0 0 5px var(--cream);
 }
 
-.story-marker span {
-  background: #c4a35a !important;
-  box-shadow: 0 0 0 6px #f0e6d4 !important;
+.story-heart::before,
+.story-heart::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rose);
 }
 
-.story-date {
-  letter-spacing: 0.1em;
-  color: #b8925a !important;
-  font-size: 13px;
+.story-heart::before {
+  top: -6px;
+  left: 0;
+}
+
+.story-heart::after {
+  top: 0;
+  left: 6px;
+}
+
+.story-chapter {
+  margin: 0 0 4px;
+  font: 600 10px/1.2 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage);
 }
 
 .story-copy h3 {
-  margin: 12px 0;
-  font-size: 32px;
-  line-height: 1.1;
-  color: #5a4638;
+  margin: 0 0 6px;
+  font: 400 clamp(22px, 2.8vw, 30px) / 1.12 'Great Vibes', cursive;
+  color: var(--story-ink);
+  letter-spacing: 0.01em;
 }
 
 .story-copy > p:last-child {
-  font: 20px/1.45 var(--serif);
-  color: #8a6558 !important;
+  margin: 0;
+  font: 400 14px/1.45 var(--serif);
+  color: var(--story-soft);
 }
 
-.story-end {
-  color: #c4a35a !important;
+.story-forever {
+  margin: 16px auto 12px;
+  max-width: 380px;
+  padding: 14px 12px 4px;
+  position: relative;
+}
+
+.story-forever::before,
+.story-forever::after {
+  content: '✦';
+  position: absolute;
+  top: 0;
+  font-size: 9px;
+  color: var(--story-gold);
+  opacity: 0.85;
+}
+
+.story-forever::before {
+  left: 18%;
+}
+
+.story-forever::after {
+  right: 18%;
+}
+
+.story-forever-date {
+  margin: 0 0 3px;
+  font: 500 clamp(18px, 2.4vw, 22px) / 1.2 var(--serif);
+  color: var(--story-ink);
+}
+
+.story-forever-label {
+  margin: 0;
+  font: 500 10px/1.3 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.story-note {
+  width: min(380px, 100%);
+  margin: 0 auto;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffcf7;
+}
+
+.story-note-eyebrow {
+  margin: 0 0 4px;
+  font: 500 9px/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.story-note-title {
+  margin: 0 0 4px;
+  font: 400 22px/1.15 'Great Vibes', cursive;
+  color: var(--story-ink);
+}
+
+.story-note-sign {
+  margin: 0;
+  font: italic 13px/1.3 var(--serif);
+  color: var(--story-soft);
 }
 
 .countdown.section,
@@ -1745,13 +1946,16 @@ body {
   }
 }
 
-/* Casino save-the-date machine */
+/* Casino save-the-date machine — 9:16 portrait frame */
 .date-slot {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
   background: #f3d4df;
+  display: grid;
+  place-items: center;
+  container-type: size;
 }
 
 .date-slot-hitbox {
@@ -1778,35 +1982,40 @@ body {
 
 .date-slot-pulse {
   position: absolute;
-  top: 46.4%;
-  left: 33.6%;
-  width: 35%;
-  height: 6.2%;
-  border-radius: 6px;
-  box-shadow: 0 0 0 0 #c4a35a88;
+  top: 40.9%;
+  left: 32.4%;
+  width: 37.6%;
+  height: 21.2%;
+  border-radius: 10px;
+  box-shadow: 0 0 0 0 #c4a35a66;
   animation: slot-pulse 2.2s ease-out infinite;
   pointer-events: none;
   z-index: 4;
 }
 
 .date-slot-frame {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: min(100cqw, calc(100cqh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  height: auto;
+  max-width: 100%;
+  max-height: 100cqh;
   container-type: size;
   overflow: hidden;
+  background: #f6dde5;
 }
 
-/* Full-bleed stage — cover screen while keeping machine + lever in frame */
+/* Art fills the full 9:16 height; sides are cropped so the visible window
+   (≈62% of the art width) runs from 22% to 84% — machine body + lever. */
 .date-slot-stage {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+  top: 0;
+  left: 0;
+  translate: -22% 0;
   aspect-ratio: 935 / 1024;
-  height: max(100cqh, calc(100cqw * 1024 / 935));
+  height: 100%;
   width: auto;
   max-width: none;
-  max-height: none;
 }
 
 .date-slot-art {
@@ -1908,9 +2117,8 @@ body {
   }
 }
 
-.date-slot.is-won .date-slot-lever .lever-arm {
-  animation: none;
-  transform: rotate(48deg);
+.date-slot.is-won:not(.is-spinning):not(.lever-pulled) .date-slot-lever .lever-arm {
+  animation: lever-idle 2.4s ease-in-out infinite;
 }
 
 .date-slot.is-won .date-slot-lever .lever-ball {
@@ -1927,65 +2135,53 @@ body {
   }
 }
 
+/* Covers the blank middle of the three painted reels (between the gold diamonds) */
 .date-slot-window {
   position: absolute;
-  /* Inset inside painted reel aperture so date never spills onto the frame */
-  top: 46.4%;
-  left: 33.6%;
-  width: 35%;
-  height: 6.2%;
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 3%;
+  top: 45%;
+  left: 33.16%;
+  width: 36.15%;
+  height: 13.3%;
   pointer-events: none;
   z-index: 3;
-  overflow: hidden;
-  border-radius: 2px;
-}
-
-.date-slot-glass {
-  position: absolute;
-  inset: 0;
-  border-radius: 2px;
-  background: linear-gradient(
-    115deg,
-    #ffffff00 0%,
-    #ffffff28 28%,
-    #ffffff00 42%,
-    #ffffff14 70%,
-    #ffffff00 100%
-  );
-  pointer-events: none;
-  z-index: 4;
 }
 
 .date-slot-reel {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
+  position: absolute;
+  top: 0;
   height: 100%;
   overflow: hidden;
-  border-radius: 2px;
   background: transparent;
-  opacity: 0;
-  font: 800 clamp(9px, 2.3cqw, 14px) / 1 var(--sans);
-  letter-spacing: 0.01em;
-  transition:
-    opacity 0.2s ease,
-    box-shadow 0.25s ease,
-    background 0.2s ease;
+  font: 600 3.85cqh / 1 var(--serif);
+  letter-spacing: 0.03em;
 }
 
-.date-slot.is-active .date-slot-reel {
-  opacity: 1;
-  background: #f0e6d8f5;
-  box-shadow: inset 0 2px 4px #c4a78c33;
+.date-slot-reel.reel-1 {
+  left: 0;
+  width: 31.4%;
+}
+
+.date-slot-reel.reel-2 {
+  left: 36.1%;
+  width: 29.6%;
 }
 
 .date-slot-reel.reel-3 {
-  font-size: clamp(8px, 1.9cqw, 12px);
-  letter-spacing: 0;
+  left: 71%;
+  width: 29%;
+  font-size: 3.45cqh;
+  letter-spacing: 0.01em;
+}
+
+.date-slot-art-clean {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.date-slot-art-clean.is-shown {
+  opacity: 1;
 }
 
 .date-slot-strip {
@@ -1996,15 +2192,15 @@ body {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 12%,
-    #000 88%,
+    #000 14%,
+    #000 86%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 12%,
-    #000 88%,
+    #000 14%,
+    #000 86%,
     transparent 100%
   );
 }
@@ -2015,10 +2211,12 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 0.12em 2px 0;
+  padding: 0;
   box-sizing: border-box;
-  color: #9a6b3a;
-  text-shadow: 0 1px 0 #fffaf2;
+  color: #b89250;
+  text-shadow:
+    0 1px 0 #f3e4c8,
+    0 0 0.5px #8a6a3088;
   text-align: center;
   white-space: nowrap;
   line-height: 1;
@@ -2033,18 +2231,20 @@ body {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 0.12em 2px 0;
+  padding: 0;
   box-sizing: border-box;
-  color: #7a4e22;
-  font-weight: 800;
-  text-shadow: 0 1px 0 #fffaf2;
+  color: #b08a45;
+  font-weight: 600;
+  text-shadow:
+    0 1px 0 #f3e4c8,
+    0 0 0.5px #8a6a3088;
   text-align: center;
   line-height: 1;
   white-space: nowrap;
 }
 
 .date-slot-reel.spinning .date-slot-strip {
-  filter: blur(2.4px) brightness(1.08) contrast(1.1);
+  filter: blur(1.6px) brightness(1.04);
 }
 
 .date-slot-reel.landed .date-slot-strip {
@@ -2053,12 +2253,11 @@ body {
 
 .date-slot-reel.landed {
   animation: reel-lock 0.35s cubic-bezier(0.2, 1.4, 0.3, 1) both;
-  box-shadow: inset 0 3px 6px #c4a78c40;
 }
 
 .date-slot-reel.landed .date-slot-cell {
-  color: #7a4e22;
-  font-weight: 800;
+  color: #b08a45;
+  font-weight: 600;
 }
 
 .date-slot.is-won .date-slot-reel.landed {
@@ -2348,10 +2547,6 @@ body {
 }
 
 @media (width <= 700px) {
-  .date-slot-cell {
-    font-size: 14px;
-  }
-
   .invite-caption-title {
     font-size: 17px;
   }
@@ -2832,7 +3027,6 @@ nav {
   }
 
   .countdown h2,
-  .story-section h2,
   .celebrations-section h2,
   .venue-galleries h2 {
     font-size: clamp(32px, 9vw, 48px);
@@ -2853,50 +3047,105 @@ nav {
   }
 
   .story-section {
-    padding: 56px 5%;
+    padding: 52px 4% 60px;
+  }
+
+  .story-title {
+    font-size: clamp(38px, 12vw, 52px);
+  }
+
+  .story-subtitle {
+    font-size: 9px;
+    letter-spacing: 0.14em;
   }
 
   .story-timeline {
-    margin-top: 28px;
+    margin-top: 12px;
+    gap: 22px;
+    padding-top: 14px;
   }
 
-  .story-timeline {
-    gap: 28px;
+  /* Keep center line + alternating L/R photos on phone */
+  .story-spine {
+    left: 50%;
+    top: 22px;
+  }
+
+  .story-bow {
+    left: 50%;
   }
 
   .story-moment {
-    grid-template-columns: 18px 1fr !important;
-    gap: 12px 14px !important;
+    grid-template-columns: 1fr 28px 1fr !important;
+    gap: 8px 8px !important;
+    align-items: center !important;
   }
 
-  .story-moment .story-marker {
+  .story-moment.is-photo-left .story-polaroid {
     grid-column: 1 !important;
-    grid-row: 1 / span 2 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
   }
 
-  .story-moment .story-photo {
+  .story-moment.is-photo-left .story-marker {
     grid-column: 2 !important;
     grid-row: 1 !important;
   }
 
-  .story-moment .story-copy {
-    grid-column: 2 !important;
-    grid-row: 2 !important;
+  .story-moment.is-photo-left .story-copy {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
     text-align: left !important;
   }
 
-  .story-photo {
-    max-width: 300px;
-    aspect-ratio: 5 / 4;
-    border-radius: 14px;
+  .story-moment.is-photo-right .story-copy {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    text-align: right !important;
+  }
+
+  .story-moment.is-photo-right .story-marker {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  .story-moment.is-photo-right .story-polaroid {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+  }
+
+  .story-moment .story-polaroid {
+    width: min(100%, 132px) !important;
+    max-width: 132px;
+    padding: 5px 5px 14px !important;
+  }
+
+  .story-moment .story-polaroid figcaption {
+    font-size: 11px;
+    margin-top: 4px;
   }
 
   .story-copy h3 {
-    font-size: 24px;
+    font-size: 18px;
   }
 
   .story-copy > p:last-child {
-    font-size: 16px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .story-forever {
+    margin: 16px auto 12px;
+    padding-top: 12px;
+  }
+
+  .story-note {
+    padding: 12px 14px;
+  }
+
+  .story-note-title {
+    font-size: 20px;
   }
 
   .event-invite-list {
@@ -2986,33 +3235,13 @@ nav {
   }
 
   .date-slot-frame {
-    max-width: 100%;
-  }
-
-  .date-slot-stage {
-    /* Cover the phone; keep machine centered and lever visible */
-    height: max(100cqh, calc(100cqw * 1024 / 935));
-    width: auto;
-    max-height: none;
-    translate: -53% -50%;
-  }
-
-  /* Keep the lever graphic on the machine body (tap works via full hitbox) */
-  .date-slot-lever {
-    left: 68%;
-    width: 14%;
+    width: min(100cqw, calc(100cqh * 9 / 16));
+    aspect-ratio: 9 / 16;
+    max-height: 100cqh;
   }
 
   .date-slot-hint {
     z-index: 8;
-  }
-
-  .date-slot-cell,
-  .date-slot-final {
-    font-size: clamp(11px, 3.4vw, 16px);
-  }
-
-  .date-slot-hint {
     bottom: max(10px, env(safe-area-inset-bottom));
     font-size: 10px;
     padding: 5px 10px;

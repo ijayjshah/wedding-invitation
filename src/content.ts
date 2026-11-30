@@ -6,15 +6,17 @@ export const couple = {
 }
 
 export const celebration = {
-  dateRange: '28th – 30th January 2027',
-  startDate: '2027-01-28T12:00:00',
-  beginLabel: 'Our celebrations begin 28th January 2027',
+  dateRange: '27th – 30th January 2027',
+  startDate: '2027-01-27T16:30:00',
+  beginLabel: 'Our celebrations begin 27th January 2027',
   city: 'Vadodara',
 }
 
 export const maps = {
   wedding: 'https://maps.app.goo.gl/kfA8cFqheZA8P1no8?g_st=ic',
   otherEvents: 'https://maps.app.goo.gl/2xBms2QyMYC2wiap9?g_st=ic',
+  henna:
+    'https://www.google.com/maps/search/?api=1&query=C-21+Sweta+Park-2+Harni-Warsiya+Ring+Road+Vadodara',
 }
 
 export const venues = {
@@ -52,7 +54,8 @@ export const media = {
   doors: '/brand/doors.jpg?v=light-cream',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg',
-  slot: '/brand/save-date-slot.jpg?v=anim-lever4',
+  slot: '/brand/save-date-slot-clean.jpg?v=clean-reels2',
+  slotIdle: '/brand/save-date-slot.jpg?v=anim-lever4',
   logo: '/brand/logo-hm.jpg',
   nagada: '/brand/nagada.webp?v=alpha4',
   peacock: '/brand/peacock.webp?v=alpha4',
@@ -76,34 +79,92 @@ export const slotSymbols = [
 
 export const slotWin = ['27', 'JAN', '2027'] as const
 
+export const storyIntro = {
+  monogram: 'M | H',
+  title: 'Our Story',
+  subtitle: 'FROM 2017 TO FOREVER',
+  foreverDate: '29 January 2027',
+  foreverLabel: 'THE BEGINNING OF FOREVER',
+  noteTitle: 'To our favourite people ♡',
+  noteEyebrow: 'A little note from us',
+  noteSignoff: 'With love, Megha & Harshil ♡',
+}
+
 export const story = [
   {
-    date: '2025',
-    title: 'When our paths crossed',
-    text: 'The beginning of a story only we could write.',
-    image: '/story/story-paths.jpg',
-    imageAlt: 'Sample photo — the day our paths first crossed',
+    chapter: 'Chapter One',
+    title: 'It all began in 2017',
+    caption: '2017',
+    text: 'Two young hearts, little smiles, and a friendship that blossomed into a love meant to last forever.',
+    image: '/story/ch1.jpg?v=orig1',
+    imageAlt: 'Harshil and Megha — school days, 2017',
   },
   {
-    date: '2026',
-    title: 'All the little moments',
-    text: 'The laughter, the adventures, and the memories we hold close.',
-    image: '/story/story-moments.jpg',
-    imageAlt: 'Sample photo — little moments along the way',
+    chapter: 'Chapter Two',
+    title: 'Growing together',
+    caption: 'Somewhere along the way ♡',
+    text: 'Miles apart when Harshil moved to the UK — yet every mile made us stronger, closer, and more certain of forever.',
+    image: '/story/ch2.jpg?v=orig1',
+    imageAlt: 'Harshil and Megha growing together across the miles',
   },
   {
-    date: '29th January 2027',
-    title: 'Our forever begins',
-    text: 'We can’t wait to celebrate our next chapter with you.',
-    image: '/story/story-forever.jpg',
-    imageAlt: 'Sample photo — our forever begins',
+    chapter: 'Chapter Three',
+    title: 'Two families, one beginning',
+    caption: 'With love & blessings ♡',
+    text: "With our families' love, blessings and a happy yes, two families became one beautiful beginning.",
+    image: '/story/ch3.jpg?v=orig1',
+    imageAlt: 'Harshil and Megha with family blessings',
+  },
+  {
+    chapter: 'Chapter Four',
+    title: 'The forever question',
+    caption: 'The promise ♡',
+    text: 'A heartfelt yes, and a promise to choose each other for a lifetime.',
+    image: '/story/ch4.jpg?v=orig1',
+    imageAlt: 'Harshil and Megha — the forever promise',
+  },
+  {
+    chapter: 'Chapter Five',
+    title: 'And now… forever',
+    caption: '2027 ♡',
+    text: 'From school sweethearts to forever us — ready to begin the rest of our story together.',
+    image: '/story/ch5.jpg?v=orig1',
+    imageAlt: 'Harshil and Megha — forever begins',
   },
 ]
 
 export const events = [
   {
-    id: 'saffron',
+    id: 'henna',
     number: '01',
+    label: 'THE HENNA AFFAIR',
+    title: 'The Henna Affair',
+    description:
+      'Mehndi magic, floral blooms, and the first colours of our celebration.',
+    date: 'Wednesday, 27th January 2027',
+    time: '4:30 PM onwards',
+    map: maps.henna,
+    venueLabel: 'C-21, Sweta Park-2, Harni-Warsiya Ring Road, Vadodara',
+    tone: 'haldi',
+    art: '/events/henna-affair.jpg',
+  },
+  {
+    id: 'mandap',
+    number: '02',
+    label: 'MANDAP MUHRAT',
+    title: 'Mandap Muhrat',
+    description:
+      'Blessings, sacred beginnings, and the auspicious start of our wedding rituals.',
+    date: 'Thursday, 28th January 2027',
+    time: '11:00 am onwards',
+    map: maps.otherEvents,
+    venueLabel: 'Banyan Paradise Resort, Vadodara',
+    tone: 'haldi',
+    art: '/events/mandap-muhrat.jpg',
+  },
+  {
+    id: 'saffron',
+    number: '03',
     label: 'SAFFRON STORIES',
     title: 'Saffron stories',
     description:
@@ -116,8 +177,22 @@ export const events = [
     art: '/events/saffron-stories.jpg',
   },
   {
+    id: 'bollywood',
+    number: '04',
+    label: 'BOLLYWOOD NIGHT',
+    title: 'Bollywood Night',
+    description:
+      'Lights, music, and a night of pure Bollywood glamour with us.',
+    date: 'Friday, 29th January 2027',
+    time: '6:30 PM onwards',
+    map: maps.otherEvents,
+    venueLabel: 'Banyan Paradise Resort, Vadodara',
+    tone: 'sangeet',
+    art: '/events/bollywood-bling.jpg',
+  },
+  {
     id: 'phere',
-    number: '02',
+    number: '05',
     label: 'PHERE & FOREVER',
     title: 'The Phere & Forever',
     description:
@@ -130,22 +205,8 @@ export const events = [
     art: '/events/phere-forever.jpg',
   },
   {
-    id: 'bollywood',
-    number: '03',
-    label: 'BOLLYWOOD BLING',
-    title: 'Bollywood Bling',
-    description:
-      'Lights, music, and a night of pure Bollywood glamour with us.',
-    date: 'Friday, 29th January 2027',
-    time: '6:30 P.M. onwards',
-    map: maps.otherEvents,
-    venueLabel: 'Banyan Paradise Resort, Vadodara',
-    tone: 'sangeet',
-    art: '/events/bollywood-bling.jpg',
-  },
-  {
     id: 'starry',
-    number: '04',
+    number: '06',
     label: 'STARRY NIGHT',
     title: 'Starry Night',
     description:

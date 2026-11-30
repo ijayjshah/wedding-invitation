@@ -15,6 +15,7 @@ import {
   slotSymbols,
   slotWin,
   story,
+  storyIntro,
   venues,
 } from './content'
 
@@ -170,7 +171,7 @@ function EventInviteCard({
       </div>
       <div className="event-invite-meta">
         <p className="event-kicker">
-          {event.number} · {event.label}
+          {event.label}
         </p>
         <h3>{event.title}</h3>
         <p className="event-description">{event.description}</p>
@@ -437,7 +438,6 @@ function DateSlotMachine({
   const reelRefs = useRef<(HTMLDivElement | null)[]>([])
   const timers = useRef<number[]>([])
   const raf = useRef(0)
-  const revealed = useRef(false)
   const audioRef = useRef<AudioContext | null>(null)
   const lastTick = useRef(0)
 
@@ -464,11 +464,11 @@ function DateSlotMachine({
   }, [active, strips])
 
   useEffect(() => {
-    onRevealChange?.(won)
+    if (won) onRevealChange?.(true)
   }, [won, onRevealChange])
 
   const spin = () => {
-    if (spinning || revealed.current) return
+    if (spinning) return
 
     timers.current.forEach((id) => window.clearTimeout(id))
     timers.current = []
@@ -492,7 +492,6 @@ function DateSlotMachine({
     const kick = window.setTimeout(() => {
       measure()
       const targets = nextStrips.map((s) => s.length - 1)
-      // Snappy casino timing — quick spin, staggered lock
       const durations = [780, 1100, 1450]
       const begun = performance.now()
       const done = [false, false, false]
@@ -536,7 +535,6 @@ function DateSlotMachine({
         if (!allDone) {
           raf.current = requestAnimationFrame(tick)
         } else {
-          revealed.current = true
           setSpinning(false)
           setWon(true)
           playCasinoTone('win', audioRef.current)
@@ -547,8 +545,6 @@ function DateSlotMachine({
     timers.current.push(kick)
   }
 
-  const busy = won || spinning
-
   return (
     <div
       className={`date-slot ${spinning ? 'is-spinning' : ''} ${won ? 'is-won' : ''} ${active ? 'is-active' : 'is-idle'} ${leverPulled ? 'lever-pulled' : ''}`}
@@ -556,9 +552,15 @@ function DateSlotMachine({
       <div className="date-slot-frame" ref={frameRef}>
         <div className="date-slot-stage">
           <img
-            src={media.slot}
+            src={media.slotIdle}
             alt=""
             className="date-slot-art"
+            draggable={false}
+          />
+          <img
+            src={media.slot}
+            alt=""
+            className={`date-slot-art date-slot-art-clean ${active ? 'is-shown' : ''}`}
             draggable={false}
           />
 
@@ -566,21 +568,20 @@ function DateSlotMachine({
             type="button"
             className="date-slot-hitbox"
             onClick={spin}
-            disabled={busy}
+            disabled={spinning}
             aria-label={
               won
-                ? 'Wedding date revealed: 27 January 2027'
+                ? 'Pull again to replay the wedding date'
                 : 'Pull to reveal our wedding date'
             }
           />
 
-          {/* Cover painted lever; animated lever sits on top */}
           <span className="date-slot-lever-cover" aria-hidden="true" />
           <button
             type="button"
             className="date-slot-lever"
             onClick={spin}
-            disabled={busy}
+            disabled={spinning}
             aria-label="Pull the lever"
             tabIndex={-1}
           >
@@ -591,9 +592,7 @@ function DateSlotMachine({
             </span>
           </button>
 
-          {active ? (
-            <div className="date-slot-window" aria-live="polite">
-              <span className="date-slot-glass" aria-hidden="true" />
+          <div className="date-slot-window" aria-live="polite">
               {strips.map((strip, index) => (
                 <div
                   key={index}
@@ -602,7 +601,7 @@ function DateSlotMachine({
                   }}
                   className={`date-slot-reel reel-${index + 1} ${spinning && !landed[index] ? 'spinning' : ''} ${landed[index] ? 'landed' : ''}`}
                 >
-                  {landed[index] ? (
+                  {!active ? null : landed[index] ? (
                     <span className="date-slot-cell date-slot-final">
                       {strip[strip.length - 1] ?? slotWin[index]}
                     </span>
@@ -629,22 +628,23 @@ function DateSlotMachine({
                   )}
                 </div>
               ))}
-            </div>
-          ) : null}
+          </div>
 
-          {!won ? (
+          {!active ? (
             <span className="date-slot-pulse" aria-hidden="true" />
-          ) : (
+          ) : won ? (
             <span className="date-slot-jackpot" aria-hidden="true">
               {Array.from({ length: 12 }, (_, i) => (
                 <i key={i} className={`jackpot-spark jackpot-spark-${i + 1}`} />
               ))}
             </span>
-          )}
+          ) : null}
         </div>
       </div>
-      {!active && !won ? (
-        <p className="date-slot-hint">Pull the lever · tap to play</p>
+      {!spinning ? (
+        <p className="date-slot-hint">
+          {won ? 'Pull again · tap to replay' : 'Pull the lever · tap to play'}
+        </p>
       ) : null}
       {won ? (
         <p className="sr-only" role="status">
@@ -803,7 +803,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   const [phase, setPhase] = useState<ShowPhase>('doors')
   const [dateRevealed, setDateRevealed] = useState(false)
   const onSlotReveal = useCallback((revealed: boolean) => {
-    setDateRevealed(revealed)
+    if (revealed) setDateRevealed(true)
   }, [])
   const showStarted = useRef(false)
   const sequenceTimers = useRef<number[]>([])
@@ -1178,40 +1178,59 @@ export default function App() {
         </section>
 
         <section className="story-section" aria-label="Our story">
-          <Reveal className="section-head">
-            <p className="eyebrow">Every love has a story</p>
-            <h2>Our Story.</h2>
-          </Reveal>
-          <div className="story-timeline">
-            {story.map((moment, index) => (
-              <Reveal
-                key={moment.title}
-                delay={index * 100}
-                variant={index % 2 === 0 ? 'left' : 'right'}
-              >
-                <article
-                  className={`story-moment ${index % 2 === 0 ? 'is-photo-left' : 'is-photo-right'}`}
+          <div className="story-frame">
+            <Reveal className="story-head">
+              <p className="story-mono" aria-hidden="true">
+                {storyIntro.monogram}
+              </p>
+              <h2 className="story-title">{storyIntro.title}</h2>
+              <p className="story-subtitle">{storyIntro.subtitle}</p>
+            </Reveal>
+
+            <div className="story-timeline">
+              <span className="story-spine" aria-hidden="true" />
+              <span className="story-bow" aria-hidden="true" />
+              {story.map((moment, index) => (
+                <Reveal
+                  key={moment.chapter}
+                  delay={index * 90}
+                  variant={index % 2 === 0 ? 'left' : 'right'}
                 >
-                  <figure className="story-photo">
-                    <img
-                      src={moment.image}
-                      alt={moment.imageAlt}
-                      loading="lazy"
-                    />
-                  </figure>
-                  <div className="story-marker" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 21s-7-4.6-7-10a4.5 4.5 0 0 1 8.3-2.4A4.5 4.5 0 0 1 19 11c0 5.4-7 10-7 10z" />
-                    </svg>
-                  </div>
-                  <div className="story-copy">
-                    <p className="story-date">{moment.date}</p>
-                    <h3>{moment.title}</h3>
-                    <p>{moment.text}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+                  <article
+                    className={`story-moment ${index % 2 === 0 ? 'is-photo-left' : 'is-photo-right'}`}
+                    style={{ '--card-i': index } as CSSProperties}
+                  >
+                    <figure className="story-polaroid">
+                      <img
+                        src={moment.image}
+                        alt={moment.imageAlt}
+                        loading="lazy"
+                      />
+                      <figcaption>{moment.caption}</figcaption>
+                    </figure>
+                    <div className="story-marker" aria-hidden="true">
+                      <span className="story-heart" />
+                    </div>
+                    <div className="story-copy">
+                      <p className="story-chapter">{moment.chapter}</p>
+                      <h3>{moment.title}</h3>
+                      <p>{moment.text}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal className="story-forever" delay={120}>
+              <p className="story-forever-date">{storyIntro.foreverDate}</p>
+              <p className="story-forever-label">{storyIntro.foreverLabel}</p>
+            </Reveal>
+
+            <Reveal className="story-note" delay={180}>
+              <p className="story-note-eyebrow">{storyIntro.noteEyebrow}</p>
+              <p className="story-note-title">{storyIntro.noteTitle}</p>
+              <p className="story-note-sign">{storyIntro.noteSignoff}</p>
+            </Reveal>
           </div>
         </section>
 
@@ -1222,7 +1241,7 @@ export default function App() {
         >
           <Reveal className="section-head">
             <p className="eyebrow">A celebration of love</p>
-            <h2>Three days. A lifetime of memories.</h2>
+            <h2>Four days. A lifetime of memories.</h2>
             <p className="section-intro">
               Scroll through each invite — every celebration has its own night to remember.
             </p>
