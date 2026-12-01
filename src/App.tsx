@@ -577,20 +577,17 @@ const INTRO_PETALS = [
 ]
 
 function BrandStage({
+  openAmount,
   phase,
-  onIntroEnd,
-  onIntroFinished,
-  onIntroStart,
   onSlotReveal,
 }: {
+  openAmount: number
   phase: ShowPhase
-  onIntroEnd: () => void
-  onIntroFinished: () => void
-  onIntroStart: () => void
   onSlotReveal?: (revealed: boolean) => void
 }) {
-  const introGone = phase !== 'doors'
-  const [petals, setPetals] = useState(false)
+  const swing = openAmount * 88
+  const slide = openAmount * 8
+  const doorsGone = phase !== 'doors'
   const stageRef = useRef<HTMLDivElement>(null)
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
 
@@ -617,6 +614,17 @@ function BrandStage({
       }
     >
       <div
+        className="brand-reveal"
+        style={{
+          opacity: phase === 'doors' ? 0.2 + openAmount * 0.35 : 0,
+          transform: `scale(${1.04 - openAmount * 0.04})`,
+        }}
+      >
+        <img src={media.reveal} alt="" className="brand-reveal-img" />
+        <div className="brand-reveal-glow" />
+      </div>
+
+      <div
         className={`brand-show wedding-show ${phase === 'wedding' ? 'active' : ''}`}
         aria-hidden={phase !== 'wedding'}
       >
@@ -638,28 +646,31 @@ function BrandStage({
       </div>
 
       <div
-        className={`brand-intro ${introGone ? 'is-gone' : ''}`}
+        className="brand-doors"
         aria-hidden="true"
+        style={{
+          perspective: '1400px',
+          opacity: doorsGone ? 0 : 1,
+          pointerEvents: doorsGone ? 'none' : 'auto',
+        }}
       >
-        <video
-          className="brand-intro-video"
-          src={media.intro}
-          poster={media.introPoster}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          onPlaying={onIntroStart}
-          onTimeUpdate={(e) => {
-            if (!petals && e.currentTarget.currentTime > 2.4) setPetals(true)
+        <div
+          className="brand-door brand-door-left"
+          style={{
+            transform: `translateX(${-slide}%) rotateY(${-swing}deg)`,
           }}
-          onEnded={() => {
-            setPetals(true)
-            onIntroFinished()
+        >
+          <img src={media.doors} alt="" />
+        </div>
+        <div
+          className="brand-door brand-door-right"
+          style={{
+            transform: `translateX(${slide}%) rotateY(${swing}deg)`,
           }}
-          onError={onIntroEnd}
-        />
-        <div className={`intro-petals ${petals ? 'is-on' : ''}`}>
+        >
+          <img src={media.doors} alt="" />
+        </div>
+        <div className={`intro-petals ${openAmount > 0.75 ? 'is-on' : ''}`}>
           {INTRO_PETALS.map((p, i) => (
             <span
               key={i}
@@ -733,26 +744,29 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     }
   }, [onProgress])
 
-  const [introDone, setIntroDone] = useState(false)
-  const onIntroEnd = useCallback(() => setIntroDone(true), [])
-  // Hold on the opened doors for a moment before the show begins
-  const holdTimer = useRef(0)
-  const onIntroFinished = useCallback(() => {
-    window.clearTimeout(holdTimer.current)
-    holdTimer.current = window.setTimeout(onIntroEnd, 1500)
-  }, [onIntroEnd])
-  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
-  const introStarted = useRef(false)
-  const onIntroStart = useCallback(() => {
-    introStarted.current = true
-  }, [])
-  // Skip ahead only if the browser blocks autoplay
+  // Doors open by themselves shortly after the guest lands on the site
+  const [doorOpen, setDoorOpen] = useState(0)
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      if (!introStarted.current) onIntroEnd()
-    }, 3000)
+    let raf = 0
+    const delay = 900
+    const duration = 1800
+    const startAt = performance.now() + delay
+    const step = (now: number) => {
+      const t = clamp((now - startAt) / duration)
+      setDoorOpen(1 - (1 - t) ** 3)
+      if (t < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  const doorsWide = doorOpen > 0.75
+  // Hold on the opened doors for a moment before the show begins
+  const [introDone, setIntroDone] = useState(false)
+  useEffect(() => {
+    if (!doorsWide) return
+    const id = window.setTimeout(() => setIntroDone(true), 3000)
     return () => window.clearTimeout(id)
-  }, [onIntroEnd])
+  }, [doorsWide])
   // Keep wedding + dance fully visible even if user keeps scrolling
   const stageOpacity =
     phase === 'wedding' || phase === 'couple'
@@ -772,7 +786,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     if (!introDone || showStarted.current) return
 
     showStarted.current = true
-    // Sequence: intro video → wedding → dance (3s) → slot
+    // Sequence: doors → wedding → dance (3s) → slot
     setPhase('wedding')
     sequenceTimers.current.push(
       window.setTimeout(() => setPhase('couple'), 1800),
@@ -792,7 +806,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   return (
     <section
       ref={sectionRef}
-      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} phase-${phase}`}
+      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} phase-${phase}`}
       aria-label="Your invitation"
     >
       <div className="entrance-sticky">
@@ -823,10 +837,8 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           style={{ opacity: inside ? 0 : stageOpacity }}
         >
           <BrandStage
+            openAmount={reduced ? 1 : doorOpen}
             phase={reduced ? 'slot' : phase}
-            onIntroEnd={onIntroEnd}
-            onIntroFinished={onIntroFinished}
-            onIntroStart={onIntroStart}
             onSlotReveal={onSlotReveal}
           />
         </div>

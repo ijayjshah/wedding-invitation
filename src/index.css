@@ -1283,29 +1283,51 @@ body {
   }
 }
 
-.brand-intro {
+.brand-doors {
   position: absolute;
   inset: 0;
   z-index: 3;
   display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #e9f2e6;
-  transition: opacity 0.7s ease;
+  grid-template-columns: 1fr 1fr;
 }
 
-.brand-intro.is-gone {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.brand-intro-video {
-  display: block;
+.brand-door {
+  position: relative;
   height: 100%;
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 288 / 490;
+  overflow: hidden;
+  will-change: transform;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.brand-door img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 200%;
+  max-width: none;
   object-fit: cover;
+}
+
+.brand-door-left {
+  transform-origin: left center;
+}
+
+.brand-door-left img {
+  left: 0;
+}
+
+.brand-door-right {
+  transform-origin: right center;
+}
+
+.brand-door-right img {
+  right: 0;
+  left: auto;
+}
+
+.doors-open .brand-door {
+  filter: drop-shadow(0 10px 18px #5a463833);
 }
 
 .intro-petals {
@@ -1586,7 +1608,16 @@ body {
   }
 }
 
-/* Post-intro show layers */
+.doors-open .feather-field {
+  opacity: 1;
+}
+
+.brand-stage.phase-couple .brand-doors,
+.brand-stage.phase-slot .brand-doors {
+  transition: opacity 0.55s ease;
+}
+
+/* Post-door show layers */
 .brand-show {
   position: absolute;
   inset: 0;
