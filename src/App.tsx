@@ -10,6 +10,7 @@ import {
   couple,
   events,
   media,
+  rsvpWhatsApp,
   slotSymbols,
   slotWin,
   story,
@@ -72,7 +73,7 @@ function EventInviteCard({
   event: (typeof events)[number]
   index: number
 }) {
-  const { ref, visible } = useInView<HTMLElement>()
+  const { ref, visible } = useInView<HTMLElement>('0px 0px 25% 0px')
 
   return (
     <article
@@ -86,7 +87,9 @@ function EventInviteCard({
             className="event-invite-art"
             src={event.art}
             alt={`${event.title} — ${event.date}`}
-            loading="lazy"
+            width={576}
+            height={1024}
+            decoding="async"
           />
         </div>
       </div>
@@ -557,58 +560,18 @@ function DateSlotMachine({
   )
 }
 
-function MotifGif({
-  src,
-  className,
-  imgClassName,
-}: {
-  src: string
-  className: string
-  imgClassName: string
-}) {
-  return (
-    <span className={`motif ${className}`} aria-hidden="true">
-      <img src={src} alt="" className={imgClassName} draggable={false} />
-    </span>
-  )
-}
-
-function CeremonyMotifs({
-  openAmount,
-  phase,
-}: {
-  openAmount: number
-  phase: ShowPhase
-}) {
-  // Keep entrance light — peacock only on the first (doors) screen
-  if (phase !== 'doors') return null
-  return (
-    <div
-      className="ceremony-motifs"
-      aria-hidden="true"
-      style={{ opacity: 0.85 + openAmount * 0.15 }}
-    >
-      <MotifGif
-        src={media.peacock}
-        className="motif-peacock motif-peacock-main"
-        imgClassName="motif-gif"
-      />
-    </div>
-  )
-}
-
 function BrandStage({
-  openAmount,
   phase,
+  onIntroEnd,
+  onIntroStart,
   onSlotReveal,
 }: {
-  openAmount: number
   phase: ShowPhase
+  onIntroEnd: () => void
+  onIntroStart: () => void
   onSlotReveal?: (revealed: boolean) => void
 }) {
-  const swing = openAmount * 88
-  const slide = openAmount * 8
-  const doorsGone = phase !== 'doors'
+  const introGone = phase !== 'doors'
   const stageRef = useRef<HTMLDivElement>(null)
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
 
@@ -635,17 +598,6 @@ function BrandStage({
       }
     >
       <div
-        className="brand-reveal"
-        style={{
-          opacity: phase === 'doors' ? 0.2 + openAmount * 0.35 : 0,
-          transform: `scale(${1.04 - openAmount * 0.04})`,
-        }}
-      >
-        <img src={media.reveal} alt="" className="brand-reveal-img" />
-        <div className="brand-reveal-glow" />
-      </div>
-
-      <div
         className={`brand-show wedding-show ${phase === 'wedding' ? 'active' : ''}`}
         aria-hidden={phase !== 'wedding'}
       >
@@ -667,33 +619,23 @@ function BrandStage({
       </div>
 
       <div
-        className="brand-doors"
-        style={{
-          perspective: '1400px',
-          opacity: doorsGone ? 0 : 1,
-          pointerEvents: doorsGone ? 'none' : 'auto',
-        }}
+        className={`brand-intro ${introGone ? 'is-gone' : ''}`}
+        aria-hidden="true"
       >
-        <div
-          className="brand-door brand-door-left"
-          style={{
-            transform: `translateX(${-slide}%) rotateY(${-swing}deg)`,
-          }}
-        >
-          <img src={media.doors} alt="" />
-        </div>
-        <div
-          className="brand-door brand-door-right"
-          style={{
-            transform: `translateX(${slide}%) rotateY(${swing}deg)`,
-          }}
-        >
-          <img src={media.doors} alt="" />
-        </div>
+        <video
+          className="brand-intro-video"
+          src={media.intro}
+          poster={media.introPoster}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          onPlaying={onIntroStart}
+          onEnded={onIntroEnd}
+          onError={onIntroEnd}
+        />
       </div>
-
     </div>
-    <CeremonyMotifs openAmount={openAmount} phase={phase} />
     </div>
   )
 }
@@ -750,21 +692,19 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     }
   }, [onProgress])
 
-  // Doors open by themselves shortly after the guest lands on the site
-  const [doorOpen, setDoorOpen] = useState(0)
-  useEffect(() => {
-    let raf = 0
-    const delay = 900
-    const duration = 1800
-    const startAt = performance.now() + delay
-    const step = (now: number) => {
-      const t = clamp((now - startAt) / duration)
-      setDoorOpen(1 - (1 - t) ** 3)
-      if (t < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
+  const [introDone, setIntroDone] = useState(false)
+  const onIntroEnd = useCallback(() => setIntroDone(true), [])
+  const introStarted = useRef(false)
+  const onIntroStart = useCallback(() => {
+    introStarted.current = true
   }, [])
+  // Skip ahead only if the browser blocks autoplay
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (!introStarted.current) onIntroEnd()
+    }, 3000)
+    return () => window.clearTimeout(id)
+  }, [onIntroEnd])
   // Keep wedding + dance fully visible even if user keeps scrolling
   const stageOpacity =
     phase === 'wedding' || phase === 'couple'
@@ -774,24 +714,23 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
         : 1 - clamp((progress - 0.96) / 0.04)
   // Keep the slot visible until the guest has a chance to tap it
   const inside = progress >= 0.98 && phase === 'slot' && dateRevealed
-  const doorsWide = doorOpen > 0.75
 
-  // Start the show once doors are open — do NOT clear timers on scroll
+  // Start the show once the intro video ends — do NOT clear timers on scroll
   useEffect(() => {
     if (reduced) {
       setPhase('slot')
       return
     }
-    if (!doorsWide || showStarted.current) return
+    if (!introDone || showStarted.current) return
 
     showStarted.current = true
-    // Sequence: doors → wedding → dance (3s) → slot
+    // Sequence: intro video → wedding → dance (3s) → slot
     setPhase('wedding')
     sequenceTimers.current.push(
       window.setTimeout(() => setPhase('couple'), 1800),
       window.setTimeout(() => setPhase('slot'), 1800 + 3000),
     )
-  }, [doorsWide, reduced])
+  }, [introDone, reduced])
 
   const cueText =
     phase === 'wedding'
@@ -805,7 +744,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   return (
     <section
       ref={sectionRef}
-      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} phase-${phase}`}
+      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} phase-${phase}`}
       aria-label="Your invitation"
     >
       <div className="entrance-sticky">
@@ -836,8 +775,9 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           style={{ opacity: inside ? 0 : stageOpacity }}
         >
           <BrandStage
-            openAmount={reduced ? 1 : doorOpen}
             phase={reduced ? 'slot' : phase}
+            onIntroEnd={onIntroEnd}
+            onIntroStart={onIntroStart}
             onSlotReveal={onSlotReveal}
           />
         </div>
@@ -869,24 +809,37 @@ function RsvpForm() {
   const [name, setName] = useState('')
   const [attendance, setAttendance] = useState<'yes' | 'no' | ''>('')
   const [wishes, setWishes] = useState('')
+  const [side, setSide] = useState<'groom' | 'bride' | ''>('')
   const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
+  const [whatsAppUrl, setWhatsAppUrl] = useState('')
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (!name.trim() || !attendance) {
-      setError('Please enter your name and choose whether you will attend.')
+    if (!name.trim() || !attendance || !side) {
+      setError('Please enter your name, choose whether you will attend, and pick the groom’s or bride’s side.')
       return
     }
     setError('')
-    setDone(true)
+    const lines = [
+      `RSVP — ${couple.partnerOne} & ${couple.partnerTwo}'s wedding`,
+      `Name: ${name.trim()}`,
+      `Attending: ${attendance === 'yes' ? 'Yes, I’ll be there' : 'Sorry, I can’t attend'}`,
+      `Guest of: ${side === 'groom' ? `Groom (${couple.partnerOne})` : `Bride (${couple.partnerTwo})`}`,
+    ]
+    if (wishes.trim()) lines.push(`Wish: ${wishes.trim()}`)
+    const url = `https://wa.me/${rsvpWhatsApp[side]}?text=${encodeURIComponent(lines.join('\n'))}`
+    setWhatsAppUrl(url)
+    window.location.href = url
   }
 
-  if (done) {
+  if (whatsAppUrl) {
     return (
       <div className="rsvp-success" role="status">
-        Thank you{name.trim() ? `, ${name.trim()}` : ''}. We’ve saved your note
-        with love.
+        Thank you, {name.trim()}! WhatsApp is opening with your RSVP — just
+        press send.{' '}
+        <a className="text-link" href={whatsAppUrl}>
+          Open WhatsApp again
+        </a>
       </div>
     )
   }
@@ -943,9 +896,37 @@ function RsvpForm() {
       />
       <p className="rsvp-wishes-count">{wishes.length} /1000</p>
 
+      <fieldset className="attendance-field">
+        <legend>Whose guest are you?</legend>
+        <div className="attendance-options">
+          <label className={`attendance-choice ${side === 'groom' ? 'is-selected' : ''}`}>
+            <input
+              type="radio"
+              name="side"
+              value="groom"
+              checked={side === 'groom'}
+              onChange={() => setSide('groom')}
+            />
+            <span className="attendance-mark" aria-hidden="true" />
+            <span className="attendance-text">Groom’s side · {couple.partnerOne}</span>
+          </label>
+          <label className={`attendance-choice ${side === 'bride' ? 'is-selected' : ''}`}>
+            <input
+              type="radio"
+              name="side"
+              value="bride"
+              checked={side === 'bride'}
+              onChange={() => setSide('bride')}
+            />
+            <span className="attendance-mark" aria-hidden="true" />
+            <span className="attendance-text">Bride’s side · {couple.partnerTwo}</span>
+          </label>
+        </div>
+      </fieldset>
+
       {error ? <p className="form-error">{error}</p> : null}
       <button type="submit" className="button submit">
-        Submit RSVP
+        Send RSVP on WhatsApp
       </button>
     </form>
   )
@@ -1042,23 +1023,6 @@ export default function App() {
           </div>
         </section>
 
-        <section id="rsvp" className="rsvp-section" aria-label="RSVP">
-          <Reveal variant="left" className="rsvp-photo">
-            <img
-              src="/event-wedding.png"
-              alt="An illustrated celebration portrait"
-              loading="lazy"
-            />
-            <span>our forever, with you.</span>
-          </Reveal>
-          <Reveal variant="right" delay={140} className="rsvp-content">
-            <p className="eyebrow">We saved you a seat</p>
-            <h2>Celebrate with us.</h2>
-            <p>Your presence will make our celebration complete.</p>
-            <RsvpForm />
-          </Reveal>
-        </section>
-
         <section className="story-section" aria-label="Our story">
           <div className="story-frame">
             <Reveal className="story-head">
@@ -1114,6 +1078,15 @@ export default function App() {
               <p className="story-note-sign">{storyIntro.noteSignoff}</p>
             </Reveal>
           </div>
+        </section>
+
+        <section id="rsvp" className="rsvp-section" aria-label="RSVP">
+          <Reveal variant="up" className="rsvp-content">
+            <p className="eyebrow">We saved you a seat</p>
+            <h2>Celebrate with us.</h2>
+            <p>Your presence will make our celebration complete.</p>
+            <RsvpForm />
+          </Reveal>
         </section>
       </main>
 

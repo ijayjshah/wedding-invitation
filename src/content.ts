@@ -5,6 +5,12 @@ export const couple = {
   hashtag: '#HarshilWedsMegha',
 }
 
+// RSVPs are sent on WhatsApp to the side the guest picks (digits only, no leading 0)
+export const rsvpWhatsApp = {
+  groom: '447798686617',
+  bride: '447301234503',
+}
+
 export const celebration = {
   dateRange: '27th – 30th January 2027',
   startDate: '2027-01-27T16:30:00',
@@ -40,9 +46,10 @@ export const media = {
   music: '/media/wedding-music.mp3?v=pixabay-wedding-165605',
   musicTitle: 'Wedding',
   musicArtist: 'The_Mountain',
-  doors: '/brand/doors.jpg?v=light-cream',
+  intro: '/brand/intro.mp4?v=3',
+  introPoster: '/brand/intro-poster.jpg?v=2',
   reveal: '/brand/invitation-reveal.jpg',
-  couple: '/brand/couple-dance.jpg?v=caption1',
+  couple: '/brand/couple-dance.jpg?v=fairytale1',
   slot: '/brand/save-date-slot-clean.jpg?v=clean-reels2',
   slotIdle: '/brand/save-date-slot.jpg?v=anim-lever4',
   logo: '/brand/logo-hm.jpg',
