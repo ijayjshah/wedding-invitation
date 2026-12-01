@@ -23,6 +23,10 @@ export const maps = {
   otherEvents: 'https://maps.app.goo.gl/2xBms2QyMYC2wiap9?g_st=ic',
   henna:
     'https://www.google.com/maps/search/?api=1&query=C-21+Sweta+Park-2+Harni-Warsiya+Ring+Road+Vadodara',
+  banyanEmbed:
+    'https://maps.google.com/maps?q=Banyan+Paradise+Resort,+Nr+Dumad+Rd,+Vemali,+Vadodara,+Gujarat+391740&ll=22.36690,73.20119&z=15&output=embed',
+  banyanRoute:
+    'https://www.google.com/maps/dir/?api=1&destination=Banyan+Paradise+Resort,+Nr+Dumad+Rd,+Vemali,+Vadodara,+Gujarat+391740',
 }
 
 export const venues = {
@@ -46,8 +50,8 @@ export const media = {
   music: '/media/wedding-music.mp3?v=pixabay-wedding-165605',
   musicTitle: 'Wedding',
   musicArtist: 'The_Mountain',
-  intro: '/brand/intro.mp4?v=3',
-  introPoster: '/brand/intro-poster.jpg?v=2',
+  intro: '/brand/intro.mp4?v=4',
+  introPoster: '/brand/intro-poster.jpg?v=4',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg?v=fairytale1',
   slot: '/brand/save-date-slot-clean.jpg?v=clean-reels2',

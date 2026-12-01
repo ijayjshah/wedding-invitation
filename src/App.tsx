@@ -9,6 +9,7 @@ import {
   celebration,
   couple,
   events,
+  maps,
   media,
   rsvpWhatsApp,
   slotSymbols,
@@ -560,18 +561,36 @@ function DateSlotMachine({
   )
 }
 
+const INTRO_PETALS = [
+  { x: 8, delay: 0, dur: 5.2, size: 1, sway: 18 },
+  { x: 22, delay: 1.1, dur: 6.0, size: 0.8, sway: -14 },
+  { x: 35, delay: 0.4, dur: 5.6, size: 1.15, sway: 22 },
+  { x: 48, delay: 1.8, dur: 6.4, size: 0.9, sway: -20 },
+  { x: 60, delay: 0.7, dur: 5.0, size: 1.05, sway: 16 },
+  { x: 72, delay: 1.4, dur: 5.8, size: 0.85, sway: -18 },
+  { x: 84, delay: 0.2, dur: 6.2, size: 1.1, sway: 20 },
+  { x: 94, delay: 2.1, dur: 5.4, size: 0.8, sway: -12 },
+  { x: 15, delay: 2.6, dur: 6.6, size: 0.95, sway: 14 },
+  { x: 66, delay: 3.0, dur: 6.0, size: 1, sway: -16 },
+  { x: 41, delay: 3.4, dur: 5.6, size: 0.75, sway: 18 },
+  { x: 88, delay: 3.8, dur: 6.2, size: 0.9, sway: -22 },
+]
+
 function BrandStage({
   phase,
   onIntroEnd,
+  onIntroFinished,
   onIntroStart,
   onSlotReveal,
 }: {
   phase: ShowPhase
   onIntroEnd: () => void
+  onIntroFinished: () => void
   onIntroStart: () => void
   onSlotReveal?: (revealed: boolean) => void
 }) {
   const introGone = phase !== 'doors'
+  const [petals, setPetals] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
 
@@ -631,9 +650,31 @@ function BrandStage({
           playsInline
           preload="auto"
           onPlaying={onIntroStart}
-          onEnded={onIntroEnd}
+          onTimeUpdate={(e) => {
+            if (!petals && e.currentTarget.currentTime > 2.4) setPetals(true)
+          }}
+          onEnded={() => {
+            setPetals(true)
+            onIntroFinished()
+          }}
           onError={onIntroEnd}
         />
+        <div className={`intro-petals ${petals ? 'is-on' : ''}`}>
+          {INTRO_PETALS.map((p, i) => (
+            <span
+              key={i}
+              style={
+                {
+                  '--x': `${p.x}%`,
+                  '--d': `${p.delay}s`,
+                  '--t': `${p.dur}s`,
+                  '--s': p.size,
+                  '--sway': `${p.sway}px`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
       </div>
     </div>
     </div>
@@ -694,6 +735,13 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
 
   const [introDone, setIntroDone] = useState(false)
   const onIntroEnd = useCallback(() => setIntroDone(true), [])
+  // Hold on the opened doors for a moment before the show begins
+  const holdTimer = useRef(0)
+  const onIntroFinished = useCallback(() => {
+    window.clearTimeout(holdTimer.current)
+    holdTimer.current = window.setTimeout(onIntroEnd, 1500)
+  }, [onIntroEnd])
+  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
   const introStarted = useRef(false)
   const onIntroStart = useCallback(() => {
     introStarted.current = true
@@ -777,6 +825,7 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
           <BrandStage
             phase={reduced ? 'slot' : phase}
             onIntroEnd={onIntroEnd}
+            onIntroFinished={onIntroFinished}
             onIntroStart={onIntroStart}
             onSlotReveal={onSlotReveal}
           />
@@ -1078,6 +1127,49 @@ export default function App() {
               <p className="story-note-sign">{storyIntro.noteSignoff}</p>
             </Reveal>
           </div>
+        </section>
+
+        <section id="venue" className="venue-meet" aria-label="Venue">
+          <Reveal className="venue-meet-copy">
+            <svg className="venue-meet-pin" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="9.8" r="2.3" stroke="currentColor" strokeWidth="1.4" />
+            </svg>
+            <p className="eyebrow">Meet us here</p>
+            <h2>Banyan Paradise Resort</h2>
+            <p className="venue-meet-city">Vadodara</p>
+            <p className="venue-meet-note">
+              Three beautiful days.
+              <br />
+              One place to make memories together.
+            </p>
+            <a className="venue-meet-button" href={maps.otherEvents} target="_blank" rel="noreferrer">
+              Get Directions
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </Reveal>
+          <div className="venue-meet-map">
+            <iframe
+              title="Map to Banyan Paradise Resort, Vadodara"
+              src={maps.banyanEmbed}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+          <a className="venue-meet-route" href={maps.banyanRoute} target="_blank" rel="noreferrer">
+            Open route to Banyan Paradise Resort
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
         </section>
 
         <section id="rsvp" className="rsvp-section" aria-label="RSVP">

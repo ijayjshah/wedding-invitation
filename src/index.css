@@ -1289,6 +1289,7 @@ body {
   z-index: 3;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: #e9f2e6;
   transition: opacity 0.7s ease;
 }
@@ -1305,6 +1306,62 @@ body {
   max-width: 100%;
   aspect-ratio: 288 / 490;
   object-fit: cover;
+}
+
+.intro-petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.intro-petals.is-on {
+  opacity: 1;
+}
+
+.intro-petals span {
+  position: absolute;
+  top: -6%;
+  left: var(--x);
+  width: calc(14px * var(--s));
+  height: calc(10px * var(--s));
+  border-radius: 80% 10% 80% 10%;
+  background: radial-gradient(circle at 30% 30%, #fbe3e6, #e9a3b0 70%);
+  box-shadow: 0 1px 3px rgba(150, 70, 90, 0.18);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.intro-petals.is-on span {
+  animation: petal-fall var(--t) linear calc(var(--d) - 2.5s) infinite;
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--sway), 55vh, 0) rotate(160deg);
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 112vh, 0) rotate(320deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-petals {
+    display: none;
+  }
 }
 
 /* Ceremony motifs around the stage */
@@ -2721,6 +2778,97 @@ nav {
 .rsvp-section {
   grid-template-columns: minmax(0, 560px) !important;
   justify-content: center;
+}
+
+/* Banyan venue: sage panel, live map, route strip */
+.venue-meet {
+  background: #f1e7d8;
+  text-align: center;
+}
+
+.venue-meet-copy {
+  padding: 56px 6% 48px;
+}
+
+.venue-meet-pin {
+  display: block;
+  margin: 0 auto 26px;
+  color: #b8925a;
+}
+
+.venue-meet .eyebrow {
+  color: #a89070;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  margin-bottom: 20px;
+}
+
+.venue-meet h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.05;
+}
+
+.venue-meet-city {
+  margin: 0 0 30px;
+  color: var(--ink);
+  font: italic clamp(28px, 4vw, 38px) / 1.2 var(--serif);
+}
+
+.venue-meet-note {
+  margin: 0 auto 34px;
+  max-width: 420px;
+  color: var(--rose-ink);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.venue-meet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 34px;
+  border-radius: 999px;
+  background: #b8925a;
+  color: #fffaf2;
+  font-size: 17px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.venue-meet-button:hover {
+  background: #a07c48;
+  transform: translateY(-2px);
+}
+
+/* Google's free embed always shows a place card top-left; crop it off */
+.venue-meet-map {
+  --map-h: clamp(340px, 48vh, 480px);
+  --card-crop: 180px;
+  height: var(--map-h);
+  overflow: hidden;
+}
+
+.venue-meet-map iframe {
+  display: block;
+  width: 100%;
+  height: calc(var(--map-h) + var(--card-crop));
+  margin-top: calc(-1 * var(--card-crop));
+  border: 0;
+  filter: sepia(0.55) saturate(0.7);
+}
+
+.venue-meet-route {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 16px 20px;
+  background: #e8dac4;
+  color: var(--ink);
+  font-size: 15px;
 }
 
 .rsvp-section > .reveal.rsvp-content {
