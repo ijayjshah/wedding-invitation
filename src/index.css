@@ -1024,9 +1024,12 @@ body {
 @media (width <= 700px) {
   .event-invite-frame {
     width: min(100%, 360px);
-    border-width: 5px !important;
     border-radius: 22px;
   }
+}
+
+.event-invite .event-invite-frame {
+  border: 0 !important;
 }
 
 /* Venue mosaic (our addition, reference-styled) */
@@ -1143,7 +1146,7 @@ body {
 /* Longer entrance: doors → wedding → dance → slot */
 .entrance.entrance-direct,
 .entrance.entrance-show {
-  height: 300svh;
+  height: 220svh;
 }
 
 .entrance.entrance-direct .dance-layer,
@@ -1347,20 +1350,20 @@ body {
   position: absolute;
   top: -6%;
   left: var(--x);
-  width: calc(14px * var(--s));
-  height: calc(10px * var(--s));
+  width: calc(20px * var(--s));
+  height: calc(14px * var(--s));
   border-radius: 80% 10% 80% 10%;
-  background: radial-gradient(circle at 30% 30%, #fbe3e6, #e9a3b0 70%);
-  box-shadow: 0 1px 3px rgba(150, 70, 90, 0.18);
+  background: radial-gradient(circle at 30% 30%, #f9c9d2, #d97b92 75%);
+  box-shadow: 0 2px 4px rgba(150, 70, 90, 0.25);
   opacity: 0;
   will-change: transform, opacity;
 }
 
 .intro-petals.is-on span {
-  animation: petal-fall var(--t) linear calc(var(--d) - 2.5s) infinite;
+  animation: shower-petal var(--t) linear calc(var(--d) - 2.5s) infinite;
 }
 
-@keyframes petal-fall {
+@keyframes shower-petal {
   0% {
     opacity: 0;
     transform: translate3d(0, 0, 0) rotate(0deg);
@@ -2701,10 +2704,57 @@ body {
   border-color: #e5d9c8;
 }
 
-nav {
-  background: #f7f1e8 !important;
+.inside-logo {
+  border: 0;
+  box-shadow: none;
 }
 
+.entrance .inside-invitation {
+  padding: 0;
+  background: #fddcd6 !important;
+}
+
+.inside-story-card {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+html {
+  scroll-padding-top: 0;
+}
+
+html.scroll-locked,
+html.scroll-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.entrance {
+  --entrance-p: 0;
+  --inside-fade: clamp(0, calc((var(--entrance-p) - 0.02) / 0.28), 1);
+}
+
+.entrance .inside-invitation {
+  opacity: 0;
+  transition: none;
+  will-change: opacity;
+}
+
+.entrance .brand-entrance-visual {
+  opacity: 1;
+  will-change: opacity;
+}
+
+.entrance.is-revealed .inside-invitation {
+  opacity: var(--inside-fade);
+}
+
+.entrance.is-revealed .brand-entrance-visual {
+  opacity: calc(1 - var(--inside-fade));
+}
 .site-footer {
   padding: 56px 6% 40px;
   text-align: center;

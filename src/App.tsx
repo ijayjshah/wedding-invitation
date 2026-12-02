@@ -119,14 +119,6 @@ function useCountdown(targetIso: string) {
   }
 }
 
-function WeddingEmblem() {
-  return (
-    <span className="brand-logo" aria-hidden="true">
-      <img src={media.logo} alt="" className="brand-logo-img" />
-    </span>
-  )
-}
-
 function MusicPlayer({
   shouldPlay,
   unlocked,
@@ -554,7 +546,7 @@ function DateSlotMachine({
       ) : null}
       {won ? (
         <p className="sr-only" role="status">
-          Wedding date revealed: 27 January 2027
+          Wedding date revealed: {slotWin.join(' ')}
         </p>
       ) : null}
     </div>
@@ -575,6 +567,27 @@ const INTRO_PETALS = [
   { x: 41, delay: 3.4, dur: 5.6, size: 0.75, sway: 18 },
   { x: 88, delay: 3.8, dur: 6.2, size: 0.9, sway: -22 },
 ]
+
+function PetalShower({ on }: { on: boolean }) {
+  return (
+    <div className={`intro-petals ${on ? 'is-on' : ''}`} aria-hidden="true">
+      {INTRO_PETALS.map((p, i) => (
+        <span
+          key={i}
+          style={
+            {
+              '--x': `${p.x}%`,
+              '--d': `${p.delay}s`,
+              '--t': `${p.dur}s`,
+              '--s': p.size,
+              '--sway': `${p.sway}px`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+}
 
 function BrandStage({
   openAmount,
@@ -670,31 +683,26 @@ function BrandStage({
         >
           <img src={media.doors} alt="" />
         </div>
-        <div className={`intro-petals ${openAmount > 0.75 ? 'is-on' : ''}`}>
-          {INTRO_PETALS.map((p, i) => (
-            <span
-              key={i}
-              style={
-                {
-                  '--x': `${p.x}%`,
-                  '--d': `${p.delay}s`,
-                  '--t': `${p.dur}s`,
-                  '--s': p.size,
-                  '--sway': `${p.sway}px`,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
+        <PetalShower on={openAmount > 0.75} />
       </div>
     </div>
     </div>
   )
 }
 
-function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
+const SCROLL_KEYS = new Set([
+  ' ',
+  'ArrowDown',
+  'ArrowUp',
+  'PageDown',
+  'PageUp',
+  'Home',
+  'End',
+])
+
+function Entrance() {
   const sectionRef = useRef<HTMLElement>(null)
-  const [progress, setProgress] = useState(0)
+  const [scrolledIn, setScrolledIn] = useState(false)
   const [reduced, setReduced] = useState(false)
   const [phase, setPhase] = useState<ShowPhase>('doors')
   const [dateRevealed, setDateRevealed] = useState(false)
@@ -723,8 +731,9 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
       if (!section || !sticky) return
       const max = Math.max(1, section.offsetHeight - sticky.offsetHeight)
       const next = clamp(-section.getBoundingClientRect().top / max)
-      setProgress(next)
-      onProgress(next)
+      // Written straight to CSS so scrolling never re-renders React
+      section.style.setProperty('--entrance-p', next.toFixed(4))
+      setScrolledIn(next > 0.26)
     }
 
     const onScroll = () => {
@@ -742,7 +751,35 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
       if (frame) window.cancelAnimationFrame(frame)
       clearSequence()
     }
-  }, [onProgress])
+  }, [])
+
+  // The page stays put until the guest reveals the date on the machine
+  const scrollLocked = !reduced && !dateRevealed
+  useEffect(() => {
+    if (!scrollLocked) return
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+    const root = document.documentElement
+    root.classList.add('scroll-locked')
+    const block = (event: Event) => event.preventDefault()
+    const blockKeys = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) event.preventDefault()
+    }
+    const pin = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0)
+    }
+    window.addEventListener('wheel', block, { passive: false })
+    window.addEventListener('touchmove', block, { passive: false })
+    window.addEventListener('keydown', blockKeys)
+    window.addEventListener('scroll', pin)
+    return () => {
+      root.classList.remove('scroll-locked')
+      window.removeEventListener('scroll', pin)
+      window.removeEventListener('wheel', block)
+      window.removeEventListener('touchmove', block)
+      window.removeEventListener('keydown', blockKeys)
+    }
+  }, [scrollLocked])
 
   // Doors open by themselves shortly after the guest lands on the site
   const [doorOpen, setDoorOpen] = useState(0)
@@ -767,15 +804,9 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
     const id = window.setTimeout(() => setIntroDone(true), 3000)
     return () => window.clearTimeout(id)
   }, [doorsWide])
-  // Keep wedding + dance fully visible even if user keeps scrolling
-  const stageOpacity =
-    phase === 'wedding' || phase === 'couple'
-      ? 1
-      : phase === 'slot'
-        ? Math.max(0.35, 1 - clamp((progress - 0.88) / 0.1))
-        : 1 - clamp((progress - 0.96) / 0.04)
-  // Keep the slot visible until the guest has a chance to tap it
-  const inside = progress >= 0.98 && phase === 'slot' && dateRevealed
+  // Once the date is out, scrolling crossfades the machine into the story card
+  const revealed = phase === 'slot' && dateRevealed
+  const inside = revealed && scrolledIn
 
   // Start the show once the intro video ends — do NOT clear timers on scroll
   useEffect(() => {
@@ -806,35 +837,26 @@ function Entrance({ onProgress }: { onProgress: (progress: number) => void }) {
   return (
     <section
       ref={sectionRef}
-      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} phase-${phase}`}
+      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} ${revealed ? 'is-revealed' : ''} phase-${phase}`}
       aria-label="Your invitation"
     >
       <div className="entrance-sticky">
         <div
           className="inside-invitation"
           inert={inside ? undefined : true}
-          style={{ opacity: inside ? 1 : 0 }}
         >
-          <img src={media.logo} alt="" className="inside-logo anim-logo" />
-          <p className="eyebrow">With love, from us to you</p>
-          <h2>
-            A new chapter,
-            <br />
-            <i>together.</i>
-          </h2>
-          <p>
-            With love in our hearts and our favourite people beside us,
-            <br className="desktop-break" /> we’re beginning our forever.
-          </p>
-          <p className="italic">We would love for you to be there.</p>
-          <a href="#celebrations" className="text-link">
-            Discover the celebrations →
-          </a>
+          <img
+            src={media.storyCard}
+            alt="#TheHMstory29 — A story worth celebrating. And so, the celebrations begin! Let’s make memories that last a lifetime."
+            className="inside-story-card"
+            width={576}
+            height={1024}
+            decoding="async"
+          />
         </div>
 
         <div
           className="entrance-visual brand-entrance-visual"
-          style={{ opacity: inside ? 0 : stageOpacity }}
         >
           <BrandStage
             openAmount={reduced ? 1 : doorOpen}
@@ -995,9 +1017,7 @@ function RsvpForm() {
 
 export default function App() {
   const countdown = useCountdown(celebration.startDate)
-  const [progress, setProgress] = useState(0)
   const [unlocked, setUnlocked] = useState(false)
-  const onProgress = useCallback((value: number) => setProgress(value), [])
 
   useEffect(() => {
     const unlock = () => setUnlocked(true)
@@ -1013,25 +1033,10 @@ export default function App() {
 
   return (
     <>
-      <nav aria-label="Main navigation">
-        <a
-          className="monogram"
-          href="#top"
-          aria-label={`${couple.partnerOne} and ${couple.partnerTwo} home`}
-        >
-          <WeddingEmblem />
-          <span className="nav-hashtag">{couple.hashtag}</span>
-        </a>
-        <a href="#celebrations">The celebrations</a>
-        <a className="nav-rsvp" href="#rsvp">
-          RSVP
-        </a>
-      </nav>
-
-      <MusicPlayer shouldPlay={progress > 0.04} unlocked={unlocked} />
+      <MusicPlayer shouldPlay unlocked={unlocked} />
 
       <main id="top">
-        <Entrance onProgress={onProgress} />
+        <Entrance />
 
         <section
           id="invitation"
