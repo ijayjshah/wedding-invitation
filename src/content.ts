@@ -52,6 +52,7 @@ export const media = {
   musicArtist: 'The_Mountain',
   doors: '/brand/doors.jpg?v=light-cream',
   storyCard: '/brand/story-card.jpg?v=1',
+  thankYou: '/brand/thankyou.jpg?v=1',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg?v=fairytale1',
   slot: '/brand/save-date-slot-clean.jpg?v=clean-reels2',
@@ -78,6 +79,14 @@ export const slotSymbols = [
 ] as const
 
 export const slotWin = ['29', 'JAN', '2027'] as const
+
+// Gallery photos — drop files in public/gallery/ and list them here.
+// Empty string shows a placeholder frame.
+export const gallery = [
+  { src: '', alt: 'Megha and Harshil together' },
+  { src: '', alt: 'Megha and Harshil together' },
+  { src: '', alt: 'Megha and Harshil together' },
+]
 
 export const storyIntro = {
   monogram: 'M | H',

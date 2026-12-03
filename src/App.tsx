@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type {
   CSSProperties,
   FormEvent,
@@ -9,6 +16,7 @@ import {
   celebration,
   couple,
   events,
+  gallery,
   maps,
   media,
   rsvpWhatsApp,
@@ -21,7 +29,10 @@ import {
 const clamp = (value: number, min = 0, max = 1) =>
   Math.max(min, Math.min(max, value))
 
-function useInView<T extends HTMLElement>(margin = '0px 0px -10% 0px') {
+function useInView<T extends HTMLElement>(
+  margin = '0px 0px -10% 0px',
+  threshold = 0.12,
+) {
   const ref = useRef<T | null>(null)
   const [visible, setVisible] = useState(false)
 
@@ -35,14 +46,28 @@ function useInView<T extends HTMLElement>(margin = '0px 0px -10% 0px') {
           observer.disconnect()
         }
       },
-      { rootMargin: margin, threshold: 0.12 },
+      { rootMargin: margin, threshold },
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [margin])
+  }, [margin, threshold])
 
   return { ref, visible }
 }
+
+const LINE_SELECTOR = [
+  'p',
+  'h1',
+  'h2',
+  'h3',
+  'figcaption',
+  'legend',
+  'a',
+  '.line-block',
+  '.venue-meet-pin',
+  '.countdown-grid > div',
+  'form > *',
+].join(',')
 
 function Reveal({
   children,
@@ -56,6 +81,21 @@ function Reveal({
   variant?: 'up' | 'fade' | 'scale' | 'left' | 'right'
 }) {
   const { ref, visible } = useInView<HTMLDivElement>()
+
+  // Tag every text line inside so CSS can bring them in one after another
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    let index = 0
+    node.querySelectorAll<HTMLElement>(LINE_SELECTOR).forEach((el) => {
+      if (el.parentElement?.closest('[data-line]')) return
+      if (el.querySelector('.line-block')) return
+      el.setAttribute('data-line', '')
+      el.style.setProperty('--line-d', `${Math.min(index, 14) * 0.16}s`)
+      index += 1
+    })
+  }, [ref])
+
   return (
     <div
       ref={ref}
@@ -67,22 +107,94 @@ function Reveal({
   )
 }
 
+function CelebrationsSection() {
+  const { ref, visible } = useInView<HTMLElement>('0px 0px -30% 0px', 0)
+  const [introDone, setIntroDone] = useState(false)
+
+  // A short petal-and-light intro plays before the cards arrive
+  useEffect(() => {
+    if (!visible || introDone) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIntroDone(true)
+      return
+    }
+    const id = window.setTimeout(() => setIntroDone(true), 1300)
+    return () => window.clearTimeout(id)
+  }, [visible, introDone])
+
+  return (
+    <section
+      ref={ref}
+      id="celebrations"
+      className="section celebrations-section"
+      aria-label="Celebrations"
+    >
+      {!introDone && visible ? (
+        <div className="celebrations-intro" aria-hidden="true">
+          <span className="cards-intro-line" />
+          <PetalShower on />
+        </div>
+      ) : null}
+      <Reveal className="section-head">
+        <p className="eyebrow">A celebration of love</p>
+        <h2>Four days. A lifetime of memories.</h2>
+        <p className="section-intro">
+          Scroll through each invite — every celebration has its own night to remember.
+        </p>
+      </Reveal>
+      <div className="event-invite-list">
+        {events.map((event, index) => (
+          <EventInviteCard
+            key={event.id}
+            event={event}
+            index={index}
+            ready={introDone}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function EventInviteCard({
   event,
   index,
+  ready = true,
 }: {
   event: (typeof events)[number]
   index: number
+  ready?: boolean
 }) {
   const { ref, visible } = useInView<HTMLElement>('0px 0px 25% 0px')
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  // Gentle 3D tilt that follows the pointer over the card
+  const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    if (!window.matchMedia('(hover: hover)').matches) return
+    const stage = stageRef.current
+    const rect = e.currentTarget.getBoundingClientRect()
+    if (!stage || rect.width === 0) return
+    const x = (e.clientX - rect.left) / rect.width - 0.5
+    const y = (e.clientY - rect.top) / rect.height - 0.5
+    stage.style.setProperty('--tilt-x', `${(x * 8).toFixed(2)}deg`)
+    stage.style.setProperty('--tilt-y', `${(-y * 8).toFixed(2)}deg`)
+  }
+  const onPointerLeave = () => {
+    const stage = stageRef.current
+    if (!stage) return
+    stage.style.setProperty('--tilt-x', '0deg')
+    stage.style.setProperty('--tilt-y', '0deg')
+  }
 
   return (
     <article
       ref={ref}
-      className={`event-invite event-invite-${event.tone} ${visible ? 'is-inview' : ''}`}
+      className={`event-invite event-invite-${event.tone} ${visible && ready ? 'is-inview' : ''}`}
       style={{ '--invite-i': index } as CSSProperties}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
     >
-      <div className="event-invite-stage">
+      <div className="event-invite-stage" ref={stageRef}>
         <div className="event-invite-frame">
           <img
             className="event-invite-art"
@@ -92,6 +204,7 @@ function EventInviteCard({
             height={1024}
             decoding="async"
           />
+          <span className="event-invite-shine" aria-hidden="true" />
         </div>
       </div>
       <h3 className="sr-only">
@@ -753,6 +866,14 @@ function Entrance() {
     }
   }, [])
 
+  // Couple screen: guests can pause / play the motion, and scroll for the next one
+  const [coupleStill, setCoupleStill] = useState(false)
+  const phaseRef = useRef<ShowPhase>(phase)
+  phaseRef.current = phase
+  const goNext = useCallback(() => {
+    if (phaseRef.current === 'couple') setPhase('slot')
+  }, [])
+
   // The page stays put until the guest reveals the date on the machine
   const scrollLocked = !reduced && !dateRevealed
   useEffect(() => {
@@ -761,42 +882,63 @@ function Entrance() {
     window.scrollTo(0, 0)
     const root = document.documentElement
     root.classList.add('scroll-locked')
-    const block = (event: Event) => event.preventDefault()
-    const blockKeys = (event: KeyboardEvent) => {
-      if (SCROLL_KEYS.has(event.key)) event.preventDefault()
+    let touchY = 0
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      if (event.deltaY > 4) goNext()
+    }
+    const onTouchStart = (event: TouchEvent) => {
+      touchY = event.touches[0]?.clientY ?? 0
+    }
+    const onTouchMove = (event: TouchEvent) => {
+      event.preventDefault()
+      const y = event.touches[0]?.clientY ?? touchY
+      if (touchY - y > 36) goNext()
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (!SCROLL_KEYS.has(event.key)) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('button, a, input, textarea')) {
+        if (event.key === ' ') return
+      }
+      event.preventDefault()
+      if (['ArrowDown', 'PageDown', ' ', 'End'].includes(event.key)) goNext()
     }
     const pin = () => {
       if (window.scrollY !== 0) window.scrollTo(0, 0)
     }
-    window.addEventListener('wheel', block, { passive: false })
-    window.addEventListener('touchmove', block, { passive: false })
-    window.addEventListener('keydown', blockKeys)
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('keydown', onKey)
     window.addEventListener('scroll', pin)
     return () => {
       root.classList.remove('scroll-locked')
       window.removeEventListener('scroll', pin)
-      window.removeEventListener('wheel', block)
-      window.removeEventListener('touchmove', block)
-      window.removeEventListener('keydown', blockKeys)
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('keydown', onKey)
     }
-  }, [scrollLocked])
+  }, [scrollLocked, goNext])
 
   // Doors open by themselves shortly after the guest lands on the site
   const [doorOpen, setDoorOpen] = useState(0)
   useEffect(() => {
     let raf = 0
-    const delay = 900
-    const duration = 1800
+    const delay = 1200
+    const duration = 6000
     const startAt = performance.now() + delay
     const step = (now: number) => {
       const t = clamp((now - startAt) / duration)
-      setDoorOpen(1 - (1 - t) ** 3)
+      // Gentle ease-in and ease-out so the doors glide instead of snapping
+      setDoorOpen(0.5 - Math.cos(Math.PI * t) / 2)
       if (t < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
   }, [])
-  const doorsWide = doorOpen > 0.75
+  const doorsWide = doorOpen > 0.98
   // Hold on the opened doors for a moment before the show begins
   const [introDone, setIntroDone] = useState(false)
   useEffect(() => {
@@ -817,13 +959,13 @@ function Entrance() {
     if (!introDone || showStarted.current) return
 
     showStarted.current = true
-    // Sequence: doors → wedding → dance (3s) → slot
+    // Sequence: doors → wedding → couple (stays until the guest scrolls) → slot
     setPhase('wedding')
     sequenceTimers.current.push(
-      window.setTimeout(() => setPhase('couple'), 1800),
-      window.setTimeout(() => setPhase('slot'), 1800 + 3000),
+      window.setTimeout(() => setPhase('couple'), 2600),
     )
   }, [introDone, reduced])
+
 
   const cueText =
     phase === 'wedding'
@@ -837,7 +979,7 @@ function Entrance() {
   return (
     <section
       ref={sectionRef}
-      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} ${revealed ? 'is-revealed' : ''} phase-${phase}`}
+      className={`entrance entrance-direct entrance-show ${reduced ? 'reduced' : ''} ${doorsWide ? 'doors-open' : ''} ${revealed ? 'is-revealed' : ''} ${coupleStill ? 'couple-still' : ''} phase-${phase}`}
       aria-label="Your invitation"
     >
       <div className="entrance-sticky">
@@ -868,6 +1010,34 @@ function Entrance() {
         <h1 className="sr-only">
           {couple.partnerOne} & {couple.partnerTwo} · {celebration.dateRange}
         </h1>
+
+        {phase === 'couple' && !reduced ? (
+          <div className="couple-controls">
+            <button
+              type="button"
+              className="couple-btn"
+              onClick={() => setCoupleStill((v) => !v)}
+              aria-pressed={coupleStill}
+            >
+              {coupleStill ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" />
+                </svg>
+              )}
+              {coupleStill ? 'Play' : 'Pause'}
+            </button>
+            <button type="button" className="couple-btn couple-next" onClick={goNext}>
+              Scroll for next
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        ) : null}
 
         {!inside && phase !== 'doors' ? (
           <p className="opening-cue">
@@ -1070,24 +1240,7 @@ export default function App() {
           </Reveal>
         </section>
 
-        <section
-          id="celebrations"
-          className="section celebrations-section"
-          aria-label="Celebrations"
-        >
-          <Reveal className="section-head">
-            <p className="eyebrow">A celebration of love</p>
-            <h2>Four days. A lifetime of memories.</h2>
-            <p className="section-intro">
-              Scroll through each invite — every celebration has its own night to remember.
-            </p>
-          </Reveal>
-          <div className="event-invite-list">
-            {events.map((event, index) => (
-              <EventInviteCard key={event.id} event={event} index={index} />
-            ))}
-          </div>
-        </section>
+        <CelebrationsSection />
 
         <section className="story-section" aria-label="Our story">
           <div className="story-frame">
@@ -1161,9 +1314,10 @@ export default function App() {
             <h2>Banyan Paradise Resort</h2>
             <p className="venue-meet-city">Vadodara</p>
             <p className="venue-meet-note">
-              Three beautiful days.
-              <br />
-              One place to make memories together.
+              <span className="line-block">Three beautiful days.</span>
+              <span className="line-block">
+                One place to make memories together.
+              </span>
             </p>
             <a className="venue-meet-button" href={maps.otherEvents} target="_blank" rel="noreferrer">
               Get Directions
@@ -1189,6 +1343,42 @@ export default function App() {
           </a>
         </section>
 
+        <section id="gallery" className="gallery-section" aria-label="Our gallery">
+          <Reveal className="section-head">
+            <p className="eyebrow">Moments to treasure</p>
+            <h2>Our Gallery</h2>
+            <p className="section-intro">
+              A little collection of our favourite memories. Add your
+              engagement, pre-wedding and favourite couple photographs here.
+            </p>
+          </Reveal>
+          <div className="gallery-grid">
+            {gallery.map((photo, index) => (
+              <Reveal
+                key={index}
+                variant="scale"
+                delay={index * 140}
+                className="gallery-frame-wrap"
+              >
+                <figure className="gallery-frame">
+                  {photo.src ? (
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className="gallery-placeholder" aria-hidden="true">
+                      Photo {String(index + 1).padStart(2, '0')}
+                    </span>
+                  )}
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
         <section id="rsvp" className="rsvp-section" aria-label="RSVP">
           <Reveal variant="up" className="rsvp-content">
             <p className="eyebrow">We saved you a seat</p>
@@ -1200,15 +1390,16 @@ export default function App() {
       </main>
 
       <Reveal variant="fade" className="footer-reveal">
-        <footer className="site-footer">
-          <p className="eyebrow">Come for the wedding. Stay for the memories.</p>
-          <h2>
-            {couple.partnerOne} & {couple.partnerTwo}
-          </h2>
-          <p>
-            {celebration.dateRange} · {celebration.city}
-          </p>
-          <p className="tag">{couple.hashtag}</p>
+        <footer className="site-footer thank-you">
+          <img
+            src={media.thankYou}
+            alt="Thank you for being a part of our journey — Megha & Harshil"
+            className="thank-you-card"
+            width={472}
+            height={1024}
+            loading="lazy"
+            decoding="async"
+          />
         </footer>
       </Reveal>
     </>
