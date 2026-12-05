@@ -233,188 +233,130 @@ function useCountdown(targetIso: string) {
   }
 }
 
-declare global {
-  interface Window {
-    __weddingMusicFullUrl?: string
-  }
+/** Same pattern as wedding-site-xi-seven: HEAD-check then plain autoPlay audio */
+function useMediaExists(url: string, kind: 'audio' | 'video') {
+  const [exists, setExists] = useState(false)
+
+  useEffect(() => {
+    setExists(false)
+    if (!url) return
+    const controller = new AbortController()
+    void fetch(url, { method: 'HEAD', signal: controller.signal })
+      .then((res) =>
+        setExists(
+          res.ok &&
+            (res.headers.get('content-type')?.startsWith(`${kind}/`) ?? false),
+        ),
+      )
+      .catch(() => {})
+    return () => controller.abort()
+  }, [url, kind])
+
+  return exists
 }
 
 function MusicPlayer() {
-  const starterRef = useRef<HTMLAudioElement | null>(null)
-  const fullRef = useRef<HTMLAudioElement | null>(null)
-  const activeRef = useRef<HTMLAudioElement | null>(null)
-  const handedOffRef = useRef(false)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const autoplayPending = useRef(true)
+  const mediaReady = useMediaExists(media.music, 'audio')
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    let starter = document.getElementById(
-      'wedding-music',
-    ) as HTMLAudioElement | null
-    if (!starter) {
-      starter = new Audio(media.musicStart)
-      starter.id = 'wedding-music'
-      starter.loop = true
-      starter.preload = 'auto'
-      document.body.appendChild(starter)
-    }
-    starterRef.current = starter
-    activeRef.current = starter
-    let cancelled = false
-
-    const syncPlaying = () => {
-      const active = activeRef.current
-      if (!cancelled && active) setPlaying(!active.paused)
-    }
-    syncPlaying()
+    if (!mediaReady) return
 
     const tryPlay = () => {
-      const active = activeRef.current
-      if (cancelled || !active || !active.paused) {
-        syncPlaying()
+      const audio = audioRef.current
+      if (!autoplayPending.current || !audio) return
+      void audio.play().then(
+        () => {
+          autoplayPending.current = false
+        },
+        () => {
+          /* blocked until a gesture — listeners below retry */
+        },
+      )
+    }
+
+    const onGesture = (event: Event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.music-player')
+      ) {
         return
       }
-      void active.play().then(syncPlaying, () => {})
+      tryPlay()
     }
 
     tryPlay()
-    starter.addEventListener('play', syncPlaying)
-    starter.addEventListener('pause', syncPlaying)
-
-    const retry = () => tryPlay()
-    window.addEventListener('pointerdown', retry, { capture: true })
-    window.addEventListener('touchstart', retry, {
-      capture: true,
-      passive: true,
-    })
-    window.addEventListener('keydown', retry, { capture: true })
-    document.addEventListener('visibilitychange', retry)
-    window.addEventListener('pageshow', retry)
-    window.addEventListener('focus', retry)
-
-    const crossfadeToFull = (url: string) => {
-      if (cancelled || handedOffRef.current || !starter) return
-      handedOffRef.current = true
-
-      const full = new Audio(url)
-      full.loop = true
-      full.preload = 'auto'
-      full.volume = 0
-      fullRef.current = full
-
-      const startFade = () => {
-        if (cancelled) return
-        const t = starter.currentTime
-        try {
-          full.currentTime = Math.min(t, Math.max(0, (full.duration || t) - 0.05))
-        } catch {
-          /* ignore */
-        }
-        const wasPlaying = !starter.paused
-        const begin = () => {
-          activeRef.current = full
-          full.addEventListener('play', syncPlaying)
-          full.addEventListener('pause', syncPlaying)
-
-          const steps = 8
-          let i = 0
-          const tick = () => {
-            i += 1
-            const p = i / steps
-            full.volume = p
-            starter.volume = Math.max(0, 1 - p)
-            if (i < steps) {
-              window.setTimeout(tick, 40)
-            } else {
-              starter.pause()
-              starter.volume = 1
-            }
-          }
-          tick()
-          syncPlaying()
-        }
-
-        if (wasPlaying) {
-          void full.play().then(begin, () => {
-            handedOffRef.current = false
-          })
-        } else {
-          activeRef.current = full
-          syncPlaying()
-        }
-      }
-
-      if (full.readyState >= 2) startFade()
-      else full.addEventListener('loadeddata', startFade, { once: true })
-      full.load()
-    }
-
-    const onFullReady = () => {
-      const url = window.__weddingMusicFullUrl
-      if (url) crossfadeToFull(url)
-    }
-
-    if (window.__weddingMusicFullUrl) onFullReady()
-    window.addEventListener('wedding-music-full-ready', onFullReady)
-
-    // Fallback fetch if boot script did not warm the full track
-    if (!window.__weddingMusicFullUrl) {
-      void fetch(media.music)
-        .then((res) => res.blob())
-        .then((blob) => {
-          if (cancelled || handedOffRef.current) return
-          window.__weddingMusicFullUrl = URL.createObjectURL(blob)
-          onFullReady()
-        })
-        .catch(() => {})
-    }
-
+    document.addEventListener('click', onGesture)
+    document.addEventListener('keydown', onGesture)
     return () => {
-      cancelled = true
-      starter.removeEventListener('play', syncPlaying)
-      starter.removeEventListener('pause', syncPlaying)
-      window.removeEventListener('pointerdown', retry, true)
-      window.removeEventListener('touchstart', retry, true)
-      window.removeEventListener('keydown', retry, true)
-      document.removeEventListener('visibilitychange', retry)
-      window.removeEventListener('pageshow', retry)
-      window.removeEventListener('focus', retry)
-      window.removeEventListener('wedding-music-full-ready', onFullReady)
+      document.removeEventListener('click', onGesture)
+      document.removeEventListener('keydown', onGesture)
     }
-  }, [])
+  }, [mediaReady])
 
-  const toggle = () => {
-    const audio = activeRef.current
-    if (!audio || failed) return
-    if (audio.paused) {
-      void audio.play().then(
-        () => setPlaying(true),
-        () => setFailed(true),
-      )
-    } else {
+  const toggle = async () => {
+    const audio = audioRef.current
+    if (!audio || !mediaReady) return
+    autoplayPending.current = false
+    if (playing) {
       audio.pause()
-      setPlaying(false)
+      return
+    }
+    try {
+      await audio.play()
+      setFailed(false)
+    } catch {
+      setFailed(true)
     }
   }
 
   return (
     <aside className="music-player" aria-label="Wedding music">
+      {mediaReady ? (
+        <audio
+          ref={audioRef}
+          src={media.music}
+          loop
+          autoPlay
+          preload="auto"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => {
+            setPlaying(false)
+            setFailed(true)
+          }}
+        />
+      ) : null}
       <button
         type="button"
         className="music-toggle"
         onClick={toggle}
-        disabled={failed}
+        disabled={!mediaReady}
         aria-label={
-          playing ? `Pause ${media.musicTitle}` : `Play ${media.musicTitle}`
+          mediaReady
+            ? playing
+              ? `Pause ${media.musicTitle}`
+              : `Play ${media.musicTitle}`
+            : 'Wedding music coming soon'
         }
         title={`${media.musicTitle} · ${media.musicArtist}`}
       >
         {failed
           ? 'Music unavailable'
-          : playing
-            ? 'Pause music'
-            : media.musicTitle}
+          : !mediaReady
+            ? 'Music coming soon'
+            : playing
+              ? 'Pause music'
+              : media.musicTitle}
       </button>
+      {failed ? (
+        <p className="music-error" role="status">
+          Music is unavailable. Please try again.
+        </p>
+      ) : null}
     </aside>
   )
 }
