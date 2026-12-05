@@ -137,9 +137,10 @@ function CelebrationsSection() {
       ) : null}
       <Reveal className="section-head">
         <p className="eyebrow">A celebration of love</p>
-        <h2>Four days. A lifetime of memories.</h2>
+        <h2>The Wedding Celebration</h2>
         <p className="section-intro">
-          Scroll through each invite — every celebration has its own night to remember.
+          Where love, laughter and beautiful traditions come together to create
+          memories that last forever
         </p>
       </Reveal>
       <div className="event-invite-list">
@@ -1291,11 +1292,6 @@ export default function App() {
               <p className="story-forever-label">{storyIntro.foreverLabel}</p>
             </Reveal>
 
-            <Reveal className="story-note" delay={180}>
-              <p className="story-note-eyebrow">{storyIntro.noteEyebrow}</p>
-              <p className="story-note-title">{storyIntro.noteTitle}</p>
-              <p className="story-note-sign">{storyIntro.noteSignoff}</p>
-            </Reveal>
           </div>
         </section>
 
@@ -1311,13 +1307,48 @@ export default function App() {
               <circle cx="12" cy="9.8" r="2.3" stroke="currentColor" strokeWidth="1.4" />
             </svg>
             <p className="eyebrow">Meet us here</p>
-            <h2>Banyan Paradise Resort</h2>
+            <h2>Our venues</h2>
             <p className="venue-meet-city">Vadodara</p>
             <p className="venue-meet-note">
-              <span className="line-block">Three beautiful days.</span>
+              <span className="line-block">Two beautiful places.</span>
               <span className="line-block">
-                One place to make memories together.
+                One celebration to make memories together.
               </span>
+            </p>
+          </Reveal>
+
+          <div className="venue-meet-block">
+            <h3 className="venue-meet-name">Shivaay</h3>
+            <p className="venue-meet-address">
+              Sama – Savli Rd, near Narmada Canal, New Sama, Vadodara
+            </p>
+            <a className="venue-meet-button" href={maps.shivaay} target="_blank" rel="noreferrer">
+              Get Directions
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+            <div className="venue-meet-map">
+              <iframe
+                title="Map to Shivaay, Vadodara"
+                src={maps.shivaayEmbed}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+            <a className="venue-meet-route" href={maps.shivaayRoute} target="_blank" rel="noreferrer">
+              Open route to Shivaay
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </div>
+
+          <div className="venue-meet-block">
+            <h3 className="venue-meet-name">Banyan Paradise Resort</h3>
+            <p className="venue-meet-address">
+              Nr. Dumad Rd, Vemali, Vadodara
             </p>
             <a className="venue-meet-button" href={maps.otherEvents} target="_blank" rel="noreferrer">
               Get Directions
@@ -1325,31 +1356,30 @@ export default function App() {
                 <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </a>
-          </Reveal>
-          <div className="venue-meet-map">
-            <iframe
-              title="Map to Banyan Paradise Resort, Vadodara"
-              src={maps.banyanEmbed}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
+            <div className="venue-meet-map">
+              <iframe
+                title="Map to Banyan Paradise Resort, Vadodara"
+                src={maps.banyanEmbed}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+            <a className="venue-meet-route" href={maps.banyanRoute} target="_blank" rel="noreferrer">
+              Open route to Banyan Paradise Resort
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
           </div>
-          <a className="venue-meet-route" href={maps.banyanRoute} target="_blank" rel="noreferrer">
-            Open route to Banyan Paradise Resort
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
         </section>
 
         <section id="gallery" className="gallery-section" aria-label="Our gallery">
           <Reveal className="section-head">
             <p className="eyebrow">Moments to treasure</p>
-            <h2>Our Gallery</h2>
+            <h2>Glimpses of Us</h2>
             <p className="section-intro">
-              A little collection of our favourite memories. Add your
-              engagement, pre-wedding and favourite couple photographs here.
+              Every picture holds a little piece of our forever.
             </p>
           </Reveal>
           <div className="gallery-grid">
@@ -1379,6 +1409,20 @@ export default function App() {
           </div>
         </section>
 
+        <Reveal variant="fade" className="footer-reveal">
+          <section className="site-footer thank-you" aria-label="Thank you">
+            <img
+              src={media.thankYou}
+              alt="Thank you for being a part of our journey — Megha & Harshil"
+              className="thank-you-card"
+              width={472}
+              height={1024}
+              loading="lazy"
+              decoding="async"
+            />
+          </section>
+        </Reveal>
+
         <section id="rsvp" className="rsvp-section" aria-label="RSVP">
           <Reveal variant="up" className="rsvp-content">
             <p className="eyebrow">We saved you a seat</p>
@@ -1388,20 +1432,6 @@ export default function App() {
           </Reveal>
         </section>
       </main>
-
-      <Reveal variant="fade" className="footer-reveal">
-        <footer className="site-footer thank-you">
-          <img
-            src={media.thankYou}
-            alt="Thank you for being a part of our journey — Megha & Harshil"
-            className="thank-you-card"
-            width={472}
-            height={1024}
-            loading="lazy"
-            decoding="async"
-          />
-        </footer>
-      </Reveal>
     </>
   )
 }

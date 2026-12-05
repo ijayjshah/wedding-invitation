@@ -414,8 +414,11 @@ body {
   font-family: var(--serif);
 }
 
-.countdown > p:last-child {
+.countdown > p:last-child,
+.countdown .reveal > p {
   color: #8a6558;
+  font-size: clamp(18px, 2.8vw, 26px);
+  letter-spacing: 0.02em;
 }
 
 /* Celebration invites — each card has its own rich entrance + atmosphere */
@@ -3179,10 +3182,39 @@ html.scroll-locked body {
   line-height: 1.75;
 }
 
+.venue-meet-block {
+  padding: 0 0 28px;
+}
+
+.venue-meet-block + .venue-meet-block {
+  padding-top: 12px;
+  border-top: 1px solid #dccab0;
+}
+
+.venue-meet-name {
+  margin: 0 0 8px;
+  padding: 0 6%;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+}
+
+.venue-meet-address {
+  margin: 0 auto 22px;
+  max-width: 420px;
+  padding: 0 6%;
+  color: var(--rose-ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
 .venue-meet-button {
   display: inline-flex;
   align-items: center;
   gap: 28px;
+  margin-bottom: 28px;
   padding: 20px 34px;
   border-radius: 999px;
   background: #b8925a;

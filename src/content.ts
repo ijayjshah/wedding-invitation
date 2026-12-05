@@ -23,6 +23,11 @@ export const maps = {
   otherEvents: 'https://maps.app.goo.gl/2xBms2QyMYC2wiap9?g_st=ic',
   henna:
     'https://www.google.com/maps/search/?api=1&query=C-21+Sweta+Park-2+Harni-Warsiya+Ring+Road+Vadodara',
+  shivaay: 'https://maps.app.goo.gl/X43h17adHoH8YXgGA?g_st=iw',
+  shivaayEmbed:
+    'https://maps.google.com/maps?q=Shivaay,+Sama+-+Savli+Rd,+near+Narmada+Canal,+New+Sama,+Vadodara,+Gujarat+390024&z=15&output=embed',
+  shivaayRoute:
+    'https://www.google.com/maps/dir/?api=1&destination=Shivaay,+Sama+-+Savli+Rd,+near+Narmada+Canal,+New+Sama,+Vadodara,+Gujarat+390024',
   banyanEmbed:
     'https://maps.google.com/maps?q=Banyan+Paradise+Resort,+Nr+Dumad+Rd,+Vemali,+Vadodara,+Gujarat+391740&ll=22.36690,73.20119&z=15&output=embed',
   banyanRoute:
@@ -47,12 +52,12 @@ export const venues = {
 }
 
 export const media = {
-  music: '/media/wedding-music.mp3?v=pixabay-wedding-165605',
-  musicTitle: 'Wedding',
-  musicArtist: 'The_Mountain',
+  music: '/media/wedding-music.mp3?v=whatsapp-2026-12-04',
+  musicTitle: 'Our song',
+  musicArtist: 'Megha & Harshil',
   doors: '/brand/doors.jpg?v=light-cream',
-  storyCard: '/brand/story-card.jpg?v=1',
-  thankYou: '/brand/thankyou.jpg?v=1',
+  storyCard: '/brand/story-card.jpg?v=hmstory29-peacock',
+  thankYou: '/brand/thankyou.jpg?v=hmstory29-peacock',
   reveal: '/brand/invitation-reveal.jpg',
   couple: '/brand/couple-dance.jpg?v=fairytale1',
   slot: '/brand/save-date-slot-clean.jpg?v=clean-reels2',
@@ -94,9 +99,6 @@ export const storyIntro = {
   subtitle: 'FROM 2017 TO FOREVER',
   foreverDate: '29 January 2027',
   foreverLabel: 'THE BEGINNING OF FOREVER',
-  noteTitle: 'To our favourite people ♡',
-  noteEyebrow: 'A little note from us',
-  noteSignoff: 'With love, Megha & Harshil ♡',
 }
 
 export const story = [
