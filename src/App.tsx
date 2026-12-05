@@ -233,38 +233,13 @@ function useCountdown(targetIso: string) {
   }
 }
 
-/** Same pattern as wedding-site-xi-seven: HEAD-check then plain autoPlay audio */
-function useMediaExists(url: string, kind: 'audio' | 'video') {
-  const [exists, setExists] = useState(false)
-
-  useEffect(() => {
-    setExists(false)
-    if (!url) return
-    const controller = new AbortController()
-    void fetch(url, { method: 'HEAD', signal: controller.signal })
-      .then((res) =>
-        setExists(
-          res.ok &&
-            (res.headers.get('content-type')?.startsWith(`${kind}/`) ?? false),
-        ),
-      )
-      .catch(() => {})
-    return () => controller.abort()
-  }, [url, kind])
-
-  return exists
-}
-
 function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null)
   const autoplayPending = useRef(true)
-  const mediaReady = useMediaExists(media.music, 'audio')
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (!mediaReady) return
-
     const tryPlay = () => {
       const audio = audioRef.current
       if (!autoplayPending.current || !audio) return
@@ -273,7 +248,7 @@ function MusicPlayer() {
           autoplayPending.current = false
         },
         () => {
-          /* blocked until a gesture — listeners below retry */
+          /* browsers block until a gesture — retry below */
         },
       )
     }
@@ -290,16 +265,20 @@ function MusicPlayer() {
 
     tryPlay()
     document.addEventListener('click', onGesture)
+    document.addEventListener('pointerdown', onGesture)
+    document.addEventListener('touchstart', onGesture, { passive: true })
     document.addEventListener('keydown', onGesture)
     return () => {
       document.removeEventListener('click', onGesture)
+      document.removeEventListener('pointerdown', onGesture)
+      document.removeEventListener('touchstart', onGesture)
       document.removeEventListener('keydown', onGesture)
     }
-  }, [mediaReady])
+  }, [])
 
   const toggle = async () => {
     const audio = audioRef.current
-    if (!audio || !mediaReady) return
+    if (!audio) return
     autoplayPending.current = false
     if (playing) {
       audio.pause()
@@ -315,48 +294,35 @@ function MusicPlayer() {
 
   return (
     <aside className="music-player" aria-label="Wedding music">
-      {mediaReady ? (
-        <audio
-          ref={audioRef}
-          src={media.music}
-          loop
-          autoPlay
-          preload="auto"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onError={() => {
-            setPlaying(false)
-            setFailed(true)
-          }}
-        />
-      ) : null}
+      <audio
+        ref={audioRef}
+        src={media.music}
+        loop
+        autoPlay
+        preload="auto"
+        playsInline
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false)
+          setFailed(true)
+        }}
+      />
       <button
         type="button"
         className="music-toggle"
         onClick={toggle}
-        disabled={!mediaReady}
         aria-label={
-          mediaReady
-            ? playing
-              ? `Pause ${media.musicTitle}`
-              : `Play ${media.musicTitle}`
-            : 'Wedding music coming soon'
+          playing ? `Pause ${media.musicTitle}` : `Play ${media.musicTitle}`
         }
         title={`${media.musicTitle} · ${media.musicArtist}`}
       >
         {failed
           ? 'Music unavailable'
-          : !mediaReady
-            ? 'Music coming soon'
-            : playing
-              ? 'Pause music'
-              : media.musicTitle}
+          : playing
+            ? 'Pause music'
+            : media.musicTitle}
       </button>
-      {failed ? (
-        <p className="music-error" role="status">
-          Music is unavailable. Please try again.
-        </p>
-      ) : null}
     </aside>
   )
 }
