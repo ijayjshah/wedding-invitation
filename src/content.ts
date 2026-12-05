@@ -52,8 +52,8 @@ export const venues = {
 }
 
 export const media = {
-  musicStart: '/media/wedding-music-start.mp3?v=fast1',
-  music: '/media/wedding-music.mp3?v=fast1',
+  musicStart: '/media/wedding-music-start.mp3?v=inline1',
+  music: '/media/wedding-music.mp3?v=inline1',
   musicTitle: 'Our song',
   musicArtist: 'Megha & Harshil',
   doors: '/brand/doors.jpg?v=light-cream',

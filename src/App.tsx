@@ -233,46 +233,53 @@ function useCountdown(targetIso: string) {
   }
 }
 
+declare global {
+  interface Window {
+    __weddingMusicFullUrl?: string
+  }
+}
+
 function MusicPlayer() {
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const fullUrlRef = useRef<string | null>(null)
+  const starterRef = useRef<HTMLAudioElement | null>(null)
+  const fullRef = useRef<HTMLAudioElement | null>(null)
+  const activeRef = useRef<HTMLAudioElement | null>(null)
   const handedOffRef = useRef(false)
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    // Reuse the audio element bootstrapped in index.html (starts before React)
-    let audio = document.getElementById(
+    let starter = document.getElementById(
       'wedding-music',
     ) as HTMLAudioElement | null
-    if (!audio) {
-      audio = new Audio(media.musicStart)
-      audio.id = 'wedding-music'
-      audio.loop = true
-      audio.preload = 'auto'
-      document.body.appendChild(audio)
+    if (!starter) {
+      starter = new Audio(media.musicStart)
+      starter.id = 'wedding-music'
+      starter.loop = true
+      starter.preload = 'auto'
+      document.body.appendChild(starter)
     }
-    audioRef.current = audio
+    starterRef.current = starter
+    activeRef.current = starter
     let cancelled = false
 
     const syncPlaying = () => {
-      if (!cancelled) setPlaying(!audio.paused)
+      const active = activeRef.current
+      if (!cancelled && active) setPlaying(!active.paused)
     }
     syncPlaying()
 
     const tryPlay = () => {
-      if (cancelled || !audio.paused) {
+      const active = activeRef.current
+      if (cancelled || !active || !active.paused) {
         syncPlaying()
         return
       }
-      void audio.play().then(syncPlaying, () => {})
+      void active.play().then(syncPlaying, () => {})
     }
 
     tryPlay()
-    audio.addEventListener('play', syncPlaying)
-    audio.addEventListener('pause', syncPlaying)
-    audio.addEventListener('loadeddata', tryPlay)
-    audio.addEventListener('canplay', tryPlay)
+    starter.addEventListener('play', syncPlaying)
+    starter.addEventListener('pause', syncPlaying)
 
     const retry = () => tryPlay()
     window.addEventListener('pointerdown', retry, { capture: true })
@@ -285,76 +292,99 @@ function MusicPlayer() {
     window.addEventListener('pageshow', retry)
     window.addEventListener('focus', retry)
 
-    // While the tiny starter plays, download the full song into memory,
-    // then hand off locally (no CDN seek lag).
-    void fetch(media.music)
-      .then((res) => {
-        if (!res.ok) throw new Error('music fetch failed')
-        return res.blob()
-      })
-      .then((blob) => {
-        if (cancelled || handedOffRef.current) return
-        const url = URL.createObjectURL(blob)
-        fullUrlRef.current = url
+    const crossfadeToFull = (url: string) => {
+      if (cancelled || handedOffRef.current || !starter) return
+      handedOffRef.current = true
 
-        const handoff = () => {
-          if (cancelled || handedOffRef.current) return
-          handedOffRef.current = true
-          const t = audio.currentTime
-          const wasPlaying = !audio.paused
-          const onReady = () => {
-            audio.removeEventListener('loadeddata', onReady)
-            try {
-              audio.currentTime = Math.min(t, Math.max(0, audio.duration - 0.05))
-            } catch {
-              /* ignore */
+      const full = new Audio(url)
+      full.loop = true
+      full.preload = 'auto'
+      full.volume = 0
+      fullRef.current = full
+
+      const startFade = () => {
+        if (cancelled) return
+        const t = starter.currentTime
+        try {
+          full.currentTime = Math.min(t, Math.max(0, (full.duration || t) - 0.05))
+        } catch {
+          /* ignore */
+        }
+        const wasPlaying = !starter.paused
+        const begin = () => {
+          activeRef.current = full
+          full.addEventListener('play', syncPlaying)
+          full.addEventListener('pause', syncPlaying)
+
+          const steps = 8
+          let i = 0
+          const tick = () => {
+            i += 1
+            const p = i / steps
+            full.volume = p
+            starter.volume = Math.max(0, 1 - p)
+            if (i < steps) {
+              window.setTimeout(tick, 40)
+            } else {
+              starter.pause()
+              starter.volume = 1
             }
-            if (wasPlaying) void audio.play().then(syncPlaying, () => {})
           }
-          audio.addEventListener('loadeddata', onReady)
-          audio.loop = true
-          audio.src = url
-          audio.load()
+          tick()
+          syncPlaying()
         }
 
-        // Prefer handing off after a moment of starter playback so the
-        // first note is never blocked by the full-file download.
-        if (audio.currentTime >= 0.4 || !audio.paused) {
-          handoff()
+        if (wasPlaying) {
+          void full.play().then(begin, () => {
+            handedOffRef.current = false
+          })
         } else {
-          const once = () => {
-            audio.removeEventListener('playing', once)
-            window.setTimeout(handoff, 350)
-          }
-          audio.addEventListener('playing', once)
-          window.setTimeout(handoff, 2500)
+          activeRef.current = full
+          syncPlaying()
         }
-      })
-      .catch(() => {
-        /* starter clip can keep looping if full fetch fails */
-      })
+      }
+
+      if (full.readyState >= 2) startFade()
+      else full.addEventListener('loadeddata', startFade, { once: true })
+      full.load()
+    }
+
+    const onFullReady = () => {
+      const url = window.__weddingMusicFullUrl
+      if (url) crossfadeToFull(url)
+    }
+
+    if (window.__weddingMusicFullUrl) onFullReady()
+    window.addEventListener('wedding-music-full-ready', onFullReady)
+
+    // Fallback fetch if boot script did not warm the full track
+    if (!window.__weddingMusicFullUrl) {
+      void fetch(media.music)
+        .then((res) => res.blob())
+        .then((blob) => {
+          if (cancelled || handedOffRef.current) return
+          window.__weddingMusicFullUrl = URL.createObjectURL(blob)
+          onFullReady()
+        })
+        .catch(() => {})
+    }
 
     return () => {
       cancelled = true
-      audio.removeEventListener('play', syncPlaying)
-      audio.removeEventListener('pause', syncPlaying)
-      audio.removeEventListener('loadeddata', tryPlay)
-      audio.removeEventListener('canplay', tryPlay)
+      starter.removeEventListener('play', syncPlaying)
+      starter.removeEventListener('pause', syncPlaying)
       window.removeEventListener('pointerdown', retry, true)
       window.removeEventListener('touchstart', retry, true)
       window.removeEventListener('keydown', retry, true)
       document.removeEventListener('visibilitychange', retry)
       window.removeEventListener('pageshow', retry)
       window.removeEventListener('focus', retry)
-      // Keep music playing across React remounts; only revoke on full unmount
-      if (fullUrlRef.current) {
-        // Don't revoke while audio still uses it
-      }
+      window.removeEventListener('wedding-music-full-ready', onFullReady)
     }
   }, [])
 
   const toggle = () => {
-    const audio = audioRef.current
+    const audio = activeRef.current
     if (!audio || failed) return
     if (audio.paused) {
       void audio.play().then(
