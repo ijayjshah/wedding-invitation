@@ -70,6 +70,25 @@
   backdrop-filter: blur(10px);
 }
 
+.music-toggle.needs-tap {
+  background: #b8925a;
+  border-color: #b8925a;
+  color: #fffaf2;
+  font-weight: 600;
+  box-shadow: 0 10px 28px #b8925a55;
+  animation: music-tap-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes music-tap-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
 .music-dot {
   width: 8px;
   height: 8px;

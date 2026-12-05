@@ -56,6 +56,12 @@ body {
   background: #f7f1e8e8;
 }
 
+.music-toggle.needs-tap {
+  background: #b8925a !important;
+  border-color: #b8925a !important;
+  color: #fffaf2 !important;
+}
+
 /* Our Story — alternating photos L/R + center spine */
 .story-section {
   --story-ink: var(--ink);

@@ -235,61 +235,97 @@ function useCountdown(targetIso: string) {
 
 function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null)
-  const autoplayPending = useRef(true)
+  const unlockedRef = useRef(false)
+  const userPausedRef = useRef(false)
+  const touchHandledRef = useRef(0)
   const [playing, setPlaying] = useState(false)
+  const [needsTap, setNeedsTap] = useState(true)
   const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
-    const tryPlay = () => {
-      const audio = audioRef.current
-      if (!autoplayPending.current || !audio) return
-      void audio.play().then(
-        () => {
-          autoplayPending.current = false
-        },
-        () => {
-          /* browsers block until a gesture — retry below */
-        },
-      )
+  const startMusic = useCallback(async () => {
+    const audio = audioRef.current
+    if (!audio || userPausedRef.current) return false
+    try {
+      // Mobile Chrome only allows unmuted play inside a user gesture.
+      audio.muted = false
+      audio.volume = 1
+      if (audio.readyState < 2) audio.load()
+      await audio.play()
+      unlockedRef.current = true
+      setNeedsTap(false)
+      setFailed(false)
+      setPlaying(true)
+      return true
+    } catch {
+      setNeedsTap(true)
+      return false
     }
+  }, [])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    // Desktop may allow autoplay; phones usually won't.
+    void startMusic()
 
     const onGesture = (event: Event) => {
+      if (userPausedRef.current) return
+      if (unlockedRef.current && !audio.paused && audio.currentTime > 0.05) {
+        return
+      }
+      // Keep the music-player button's own toggle handler; still try play
+      // on any other first tap (doors, screen, etc.) — critical on phones.
       if (
         event.target instanceof Element &&
-        event.target.closest('.music-player')
+        event.target.closest('.music-toggle')
       ) {
         return
       }
-      tryPlay()
+      void startMusic()
     }
 
-    tryPlay()
-    document.addEventListener('click', onGesture)
-    document.addEventListener('pointerdown', onGesture)
-    document.addEventListener('touchstart', onGesture, { passive: true })
-    document.addEventListener('keydown', onGesture)
+    // capture:true so we unlock before other handlers stop propagation
+    document.addEventListener('pointerdown', onGesture, true)
+    document.addEventListener('touchstart', onGesture, {
+      capture: true,
+      passive: true,
+    })
+    document.addEventListener('click', onGesture, true)
+    document.addEventListener('keydown', onGesture, true)
+
+    // If play() "succeeds" but audio stalls at 0 (common on mobile data),
+    // keep needsTap true so the guest can tap again.
+    const watchdog = window.setInterval(() => {
+      if (userPausedRef.current || failed) return
+      if (!audio.paused && audio.currentTime < 0.05 && audio.readyState < 3) {
+        setNeedsTap(true)
+        unlockedRef.current = false
+      }
+    }, 1500)
+
     return () => {
-      document.removeEventListener('click', onGesture)
-      document.removeEventListener('pointerdown', onGesture)
-      document.removeEventListener('touchstart', onGesture)
-      document.removeEventListener('keydown', onGesture)
+      document.removeEventListener('pointerdown', onGesture, true)
+      document.removeEventListener('touchstart', onGesture, true)
+      document.removeEventListener('click', onGesture, true)
+      document.removeEventListener('keydown', onGesture, true)
+      window.clearInterval(watchdog)
     }
-  }, [])
+  }, [failed, startMusic])
 
   const toggle = async () => {
     const audio = audioRef.current
     if (!audio) return
-    autoplayPending.current = false
-    if (playing) {
+    if (!audio.paused && audio.currentTime > 0) {
+      userPausedRef.current = true
       audio.pause()
+      setPlaying(false)
+      setNeedsTap(false)
       return
     }
-    try {
-      await audio.play()
-      setFailed(false)
-    } catch {
-      setFailed(true)
-    }
+    userPausedRef.current = false
+    const ok = await startMusic()
+    if (!ok) setFailed(true)
   }
 
   return (
@@ -298,11 +334,24 @@ function MusicPlayer() {
         ref={audioRef}
         src={media.music}
         loop
-        autoPlay
         preload="auto"
         playsInline
-        onPlay={() => setPlaying(true)}
+        onPlay={() => {
+          setPlaying(true)
+          if (audioRef.current && audioRef.current.currentTime > 0.02) {
+            setNeedsTap(false)
+            unlockedRef.current = true
+          }
+        }}
+        onPlaying={() => {
+          setPlaying(true)
+          setNeedsTap(false)
+          unlockedRef.current = true
+        }}
         onPause={() => setPlaying(false)}
+        onWaiting={() => {
+          /* buffering — keep UI honest on slow mobile networks */
+        }}
         onError={() => {
           setPlaying(false)
           setFailed(true)
@@ -310,10 +359,24 @@ function MusicPlayer() {
       />
       <button
         type="button"
-        className="music-toggle"
-        onClick={toggle}
+        className={`music-toggle${needsTap && !playing ? ' needs-tap' : ''}`}
+        onPointerUp={(event) => {
+          // Mobile Chrome: play must start inside the touch gesture
+          if (event.pointerType !== 'touch') return
+          touchHandledRef.current = Date.now()
+          void toggle()
+        }}
+        onClick={() => {
+          // Ignore the synthetic click that follows a touch we already handled
+          if (Date.now() - touchHandledRef.current < 700) return
+          void toggle()
+        }}
         aria-label={
-          playing ? `Pause ${media.musicTitle}` : `Play ${media.musicTitle}`
+          playing
+            ? `Pause ${media.musicTitle}`
+            : needsTap
+              ? 'Tap to play music'
+              : `Play ${media.musicTitle}`
         }
         title={`${media.musicTitle} · ${media.musicArtist}`}
       >
@@ -321,7 +384,9 @@ function MusicPlayer() {
           ? 'Music unavailable'
           : playing
             ? 'Pause music'
-            : media.musicTitle}
+            : needsTap
+              ? 'Tap for music'
+              : media.musicTitle}
       </button>
     </aside>
   )
