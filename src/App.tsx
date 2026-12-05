@@ -235,7 +235,6 @@ function useCountdown(targetIso: string) {
 
 function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null)
-  const blobUrlRef = useRef<string | null>(null)
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -256,27 +255,15 @@ function MusicPlayer() {
       )
     }
 
-    // Load the full track into memory, then autoplay as soon as possible
-    void fetch(media.music)
-      .then((res) => {
-        if (!res.ok) throw new Error('music fetch failed')
-        return res.blob()
-      })
-      .then((blob) => {
-        if (cancelled) return
-        const url = URL.createObjectURL(blob)
-        blobUrlRef.current = url
-        audio.src = url
-        audio.load()
-        tryPlay()
-        audio.addEventListener('canplay', tryPlay, { once: true })
-        audio.addEventListener('canplaythrough', tryPlay, { once: true })
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true)
-      })
+    // Stream from the CDN URL — do NOT wait for a full-file blob download.
+    // That full download is what caused lag on Vercel.
+    audio.src = media.music
+    audio.load()
+    tryPlay()
+    audio.addEventListener('loadeddata', tryPlay)
+    audio.addEventListener('canplay', tryPlay)
+    audio.addEventListener('canplaythrough', tryPlay)
 
-    // Keep trying until the browser allows playback
     const retry = () => tryPlay()
     window.addEventListener('pointerdown', retry, { capture: true })
     window.addEventListener('touchstart', retry, {
@@ -290,6 +277,9 @@ function MusicPlayer() {
 
     return () => {
       cancelled = true
+      audio.removeEventListener('loadeddata', tryPlay)
+      audio.removeEventListener('canplay', tryPlay)
+      audio.removeEventListener('canplaythrough', tryPlay)
       window.removeEventListener('pointerdown', retry, true)
       window.removeEventListener('touchstart', retry, true)
       window.removeEventListener('keydown', retry, true)
@@ -297,10 +287,6 @@ function MusicPlayer() {
       window.removeEventListener('pageshow', retry)
       window.removeEventListener('focus', retry)
       audio.pause()
-      if (blobUrlRef.current) {
-        URL.revokeObjectURL(blobUrlRef.current)
-        blobUrlRef.current = null
-      }
     }
   }, [])
 
