@@ -9,7 +9,8 @@
       content="Celebrate the wedding of Harshil & Megha · 27th–30th January 2027"
     />
     <link rel="icon" type="image/jpeg" href="/brand/logo-hm.jpg" />
-    <link rel="prefetch" href="/media/wedding-music.mp3?v=stream-cdn" />
+    <!-- Tiny first-15s clip (~120KB) so music can start before React loads -->
+    <link rel="prefetch" href="/media/wedding-music-start.mp3?v=fast1" />
     <title>Harshil & Megha · 27th–30th January 2027</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +20,29 @@
     />
   </head>
   <body>
+    <audio
+      id="wedding-music"
+      src="/media/wedding-music-start.mp3?v=fast1"
+      autoplay
+      loop
+      preload="auto"
+      playsinline
+    ></audio>
+    <script>
+      (function () {
+        var a = document.getElementById('wedding-music')
+        if (!a) return
+        var tryPlay = function () {
+          a.play().catch(function () {})
+        }
+        tryPlay()
+        a.addEventListener('loadeddata', tryPlay)
+        a.addEventListener('canplay', tryPlay)
+        document.addEventListener('pointerdown', tryPlay, true)
+        document.addEventListener('touchstart', tryPlay, { capture: true, passive: true })
+        document.addEventListener('keydown', tryPlay, true)
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

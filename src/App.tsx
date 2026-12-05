@@ -234,35 +234,45 @@ function useCountdown(targetIso: string) {
 }
 
 function MusicPlayer() {
-  const audioRef = useRef<HTMLAudioElement>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const fullUrlRef = useRef<string | null>(null)
+  const handedOffRef = useRef(false)
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
+    // Reuse the audio element bootstrapped in index.html (starts before React)
+    let audio = document.getElementById(
+      'wedding-music',
+    ) as HTMLAudioElement | null
+    if (!audio) {
+      audio = new Audio(media.musicStart)
+      audio.id = 'wedding-music'
+      audio.loop = true
+      audio.preload = 'auto'
+      document.body.appendChild(audio)
+    }
+    audioRef.current = audio
     let cancelled = false
 
+    const syncPlaying = () => {
+      if (!cancelled) setPlaying(!audio.paused)
+    }
+    syncPlaying()
+
     const tryPlay = () => {
-      if (cancelled || !audio.paused) return
-      void audio.play().then(
-        () => {
-          if (!cancelled) setPlaying(true)
-        },
-        () => {
-          /* Browser blocked autoplay — retry on next chance */
-        },
-      )
+      if (cancelled || !audio.paused) {
+        syncPlaying()
+        return
+      }
+      void audio.play().then(syncPlaying, () => {})
     }
 
-    // Stream from the CDN URL — do NOT wait for a full-file blob download.
-    // That full download is what caused lag on Vercel.
-    audio.src = media.music
-    audio.load()
     tryPlay()
+    audio.addEventListener('play', syncPlaying)
+    audio.addEventListener('pause', syncPlaying)
     audio.addEventListener('loadeddata', tryPlay)
     audio.addEventListener('canplay', tryPlay)
-    audio.addEventListener('canplaythrough', tryPlay)
 
     const retry = () => tryPlay()
     window.addEventListener('pointerdown', retry, { capture: true })
@@ -275,18 +285,71 @@ function MusicPlayer() {
     window.addEventListener('pageshow', retry)
     window.addEventListener('focus', retry)
 
+    // While the tiny starter plays, download the full song into memory,
+    // then hand off locally (no CDN seek lag).
+    void fetch(media.music)
+      .then((res) => {
+        if (!res.ok) throw new Error('music fetch failed')
+        return res.blob()
+      })
+      .then((blob) => {
+        if (cancelled || handedOffRef.current) return
+        const url = URL.createObjectURL(blob)
+        fullUrlRef.current = url
+
+        const handoff = () => {
+          if (cancelled || handedOffRef.current) return
+          handedOffRef.current = true
+          const t = audio.currentTime
+          const wasPlaying = !audio.paused
+          const onReady = () => {
+            audio.removeEventListener('loadeddata', onReady)
+            try {
+              audio.currentTime = Math.min(t, Math.max(0, audio.duration - 0.05))
+            } catch {
+              /* ignore */
+            }
+            if (wasPlaying) void audio.play().then(syncPlaying, () => {})
+          }
+          audio.addEventListener('loadeddata', onReady)
+          audio.loop = true
+          audio.src = url
+          audio.load()
+        }
+
+        // Prefer handing off after a moment of starter playback so the
+        // first note is never blocked by the full-file download.
+        if (audio.currentTime >= 0.4 || !audio.paused) {
+          handoff()
+        } else {
+          const once = () => {
+            audio.removeEventListener('playing', once)
+            window.setTimeout(handoff, 350)
+          }
+          audio.addEventListener('playing', once)
+          window.setTimeout(handoff, 2500)
+        }
+      })
+      .catch(() => {
+        /* starter clip can keep looping if full fetch fails */
+      })
+
     return () => {
       cancelled = true
+      audio.removeEventListener('play', syncPlaying)
+      audio.removeEventListener('pause', syncPlaying)
       audio.removeEventListener('loadeddata', tryPlay)
       audio.removeEventListener('canplay', tryPlay)
-      audio.removeEventListener('canplaythrough', tryPlay)
       window.removeEventListener('pointerdown', retry, true)
       window.removeEventListener('touchstart', retry, true)
       window.removeEventListener('keydown', retry, true)
       document.removeEventListener('visibilitychange', retry)
       window.removeEventListener('pageshow', retry)
       window.removeEventListener('focus', retry)
-      audio.pause()
+      // Keep music playing across React remounts; only revoke on full unmount
+      if (fullUrlRef.current) {
+        // Don't revoke while audio still uses it
+      }
     }
   }, [])
 
@@ -306,16 +369,6 @@ function MusicPlayer() {
 
   return (
     <aside className="music-player" aria-label="Wedding music">
-      <audio
-        ref={audioRef}
-        autoPlay
-        loop
-        preload="auto"
-        playsInline
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onError={() => setFailed(true)}
-      />
       <button
         type="button"
         className="music-toggle"
