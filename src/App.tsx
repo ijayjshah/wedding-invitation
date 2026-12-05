@@ -233,34 +233,85 @@ function useCountdown(targetIso: string) {
   }
 }
 
-function MusicPlayer({
-  shouldPlay,
-  unlocked,
-}: {
-  shouldPlay: boolean
-  unlocked: boolean
-}) {
+function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null)
+  const blobUrlRef = useRef<string | null>(null)
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const audio = audioRef.current
-    if (!audio || !unlocked || !shouldPlay || !audio.paused) return
-    void audio
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => setFailed(true))
-  }, [shouldPlay, unlocked])
+    if (!audio) return
+    let cancelled = false
+
+    const tryPlay = () => {
+      if (cancelled || !audio.paused) return
+      void audio.play().then(
+        () => {
+          if (!cancelled) setPlaying(true)
+        },
+        () => {
+          /* Browser blocked autoplay — retry on next chance */
+        },
+      )
+    }
+
+    // Load the full track into memory, then autoplay as soon as possible
+    void fetch(media.music)
+      .then((res) => {
+        if (!res.ok) throw new Error('music fetch failed')
+        return res.blob()
+      })
+      .then((blob) => {
+        if (cancelled) return
+        const url = URL.createObjectURL(blob)
+        blobUrlRef.current = url
+        audio.src = url
+        audio.load()
+        tryPlay()
+        audio.addEventListener('canplay', tryPlay, { once: true })
+        audio.addEventListener('canplaythrough', tryPlay, { once: true })
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+
+    // Keep trying until the browser allows playback
+    const retry = () => tryPlay()
+    window.addEventListener('pointerdown', retry, { capture: true })
+    window.addEventListener('touchstart', retry, {
+      capture: true,
+      passive: true,
+    })
+    window.addEventListener('keydown', retry, { capture: true })
+    document.addEventListener('visibilitychange', retry)
+    window.addEventListener('pageshow', retry)
+    window.addEventListener('focus', retry)
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('pointerdown', retry, true)
+      window.removeEventListener('touchstart', retry, true)
+      window.removeEventListener('keydown', retry, true)
+      document.removeEventListener('visibilitychange', retry)
+      window.removeEventListener('pageshow', retry)
+      window.removeEventListener('focus', retry)
+      audio.pause()
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current)
+        blobUrlRef.current = null
+      }
+    }
+  }, [])
 
   const toggle = () => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio || failed) return
     if (audio.paused) {
-      void audio
-        .play()
-        .then(() => setPlaying(true))
-        .catch(() => setFailed(true))
+      void audio.play().then(
+        () => setPlaying(true),
+        () => setFailed(true),
+      )
     } else {
       audio.pause()
       setPlaying(false)
@@ -271,9 +322,10 @@ function MusicPlayer({
     <aside className="music-player" aria-label="Wedding music">
       <audio
         ref={audioRef}
-        src={media.music}
+        autoPlay
         loop
         preload="auto"
+        playsInline
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setFailed(true)}
@@ -286,7 +338,7 @@ function MusicPlayer({
         aria-label={
           playing ? `Pause ${media.musicTitle}` : `Play ${media.musicTitle}`
         }
-        title={`${media.musicTitle} · ${media.musicArtist} (Pixabay)`}
+        title={`${media.musicTitle} · ${media.musicArtist}`}
       >
         {failed
           ? 'Music unavailable'
@@ -1188,23 +1240,10 @@ function RsvpForm() {
 
 export default function App() {
   const countdown = useCountdown(celebration.startDate)
-  const [unlocked, setUnlocked] = useState(false)
-
-  useEffect(() => {
-    const unlock = () => setUnlocked(true)
-    window.addEventListener('pointerdown', unlock, { once: true })
-    window.addEventListener('keydown', unlock, { once: true })
-    window.addEventListener('scroll', unlock, { once: true, passive: true })
-    return () => {
-      window.removeEventListener('pointerdown', unlock)
-      window.removeEventListener('keydown', unlock)
-      window.removeEventListener('scroll', unlock)
-    }
-  }, [])
 
   return (
     <>
-      <MusicPlayer shouldPlay unlocked={unlocked} />
+      <MusicPlayer />
 
       <main id="top">
         <Entrance />
