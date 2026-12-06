@@ -88,14 +88,14 @@ export const slotWin = ['29', 'JAN', '2027'] as const
 // Gallery photos — drop files in public/gallery/ and list them here.
 export const gallery = [
   {
-    src: '/gallery/photos-coming.jpg?v=1',
-    alt: 'More photos are coming soon — Harshil and Megha',
-    orientation: 'portrait' as const,
-  },
-  {
     src: '/gallery/video-coming.jpg?v=1',
     alt: 'Our video is coming soon — Harshil and Megha',
     orientation: 'landscape' as const,
+  },
+  {
+    src: '/gallery/photos-coming.jpg?v=1',
+    alt: 'More photos are coming soon — Harshil and Megha',
+    orientation: 'portrait' as const,
   },
 ]
 
