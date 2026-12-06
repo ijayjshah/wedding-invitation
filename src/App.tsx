@@ -1466,24 +1466,18 @@ export default function App() {
           <div className="gallery-grid">
             {gallery.map((photo, index) => (
               <Reveal
-                key={index}
+                key={photo.src || index}
                 variant="scale"
                 delay={index * 140}
-                className="gallery-frame-wrap"
+                className={`gallery-frame-wrap is-${photo.orientation}`}
               >
-                <figure className="gallery-frame">
-                  {photo.src ? (
-                    <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span className="gallery-placeholder" aria-hidden="true">
-                      Photo {String(index + 1).padStart(2, '0')}
-                    </span>
-                  )}
+                <figure className={`gallery-frame is-${photo.orientation}`}>
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </figure>
               </Reveal>
             ))}

@@ -86,11 +86,17 @@ export const slotSymbols = [
 export const slotWin = ['29', 'JAN', '2027'] as const
 
 // Gallery photos — drop files in public/gallery/ and list them here.
-// Empty string shows a placeholder frame.
 export const gallery = [
-  { src: '', alt: 'Megha and Harshil together' },
-  { src: '', alt: 'Megha and Harshil together' },
-  { src: '', alt: 'Megha and Harshil together' },
+  {
+    src: '/gallery/photos-coming.jpg?v=1',
+    alt: 'More photos are coming soon — Harshil and Megha',
+    orientation: 'portrait' as const,
+  },
+  {
+    src: '/gallery/video-coming.jpg?v=1',
+    alt: 'Our video is coming soon — Harshil and Megha',
+    orientation: 'landscape' as const,
+  },
 ]
 
 export const storyIntro = {
@@ -218,8 +224,8 @@ export const events = [
   {
     id: 'starry',
     number: '06',
-    label: 'STARRY NIGHT',
-    title: 'Starry Night',
+    label: 'EVENING OF BLISS',
+    title: 'Evening of Bliss',
     description:
       'An evening under the stars — dinner, dancing, and celebration.',
     date: 'Saturday, 30th January 2027',
@@ -227,7 +233,7 @@ export const events = [
     map: maps.otherEvents,
     venueLabel: 'Banyan Paradise Resort, Vadodara',
     tone: 'reception',
-    art: '/events/starry-night.jpg',
+    art: '/events/starry-night.jpg?v=evening-bliss',
   },
 ] as const
 
