@@ -216,10 +216,10 @@ export const events = [
       'Sacred vows, soft petals, and the beginning of forever together.',
     date: 'Friday, 29th January 2027',
     time: '6:30 PM onwards',
-    map: maps.otherEvents,
-    venueLabel: 'Banyan Paradise Resort, Vadodara',
+    map: maps.shivaay,
+    venueLabel: 'Shivaay Party Plot, New Sama, Vadodara',
     tone: 'wedding',
-    art: '/events/phere-forever.jpg',
+    art: '/events/phere-forever.jpg?v=shivaay',
   },
   {
     id: 'starry',
