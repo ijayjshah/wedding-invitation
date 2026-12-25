@@ -200,12 +200,12 @@ export const events = [
     title: 'Bollywood Night',
     description:
       'Lights, music, and a night of pure Bollywood glamour with us.',
-    date: 'Friday, 29th January 2027',
+    date: 'Thursday, 28th January 2027',
     time: '6:30 PM onwards',
     map: maps.otherEvents,
     venueLabel: 'Banyan Paradise Resort, Vadodara',
     tone: 'sangeet',
-    art: '/events/bollywood-bling.jpg?v=new1',
+    art: '/events/bollywood-bling.jpg?v=28jan',
   },
   {
     id: 'phere',
